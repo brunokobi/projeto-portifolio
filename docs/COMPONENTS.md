@@ -63,7 +63,7 @@ Nenhuma.
 **Responsabilidade:** Página de blog com posts
 
 ### Sub-componentes
-- `PostRenderer` — renderiza Block[] com markdown-lite
+- `PostRenderer` — renderiza Block[] com markdown-lite: `[texto](https://...)` (só https), **negrito**, `código` e *itálico*; o HTML para buscadores (`inlineToHtml` em `src/seo/seoPages.ts`) segue a mesma regra
   - **bold:** `**text**` → `<span style="color: #42c920">`
   - **code:** `` `text` `` → `<code>` monospace
   - **italic:** `*text*` → `<em>`
@@ -95,6 +95,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `status-uptime-kuma` | 29/11/2026 | Página de status (status.brunokobi.tech) com Uptime Kuma, monitores push dos crons (imagens em `public/blog/status/`) |
 | `jarvis-whisper-piper` | 14/11/2026 | Voz do JARVIS com Whisper e Piper na VPS |
 | `grande-vitoria-empresas` | 11/11/2026 | Dataset de empresas da Grande Vitória: crescimento da base, atualizações e dificuldades (imagens em `public/blog/grande-vitoria/`) |
 | `copa-aspirador` | 07/11/2026 | O jogo Copa Aspirador, em Python no navegador (imagens em `public/blog/copa-aspirador/`) |
@@ -122,7 +123,7 @@ DevBlog copia esse design:
 
 - Só ícones; o nome aparece num tooltip verde ao passar o mouse (e é falado pelo `TextAudio`). O item da página atual vira uma pílula verde com o nome (o nome some no celular)
 - Grupo 1, páginas do site: Home `/`, Sobre `/about`, Projetos `/projects`, JARVIS (abre o chat pelo evento `jarvis:open`; sem `ChatButton` na página, vai para `/chat`), Contato (abre o modal do `ContactForm`), Mapa `/map`, Notícias `/news`, Blog `/blog`
-- Grupo 2, links externos (tooltip com "↗"): Portfolio 3D, Empresas GV, LinkedIn, GitHub. No celular ficam no menu "Mais" (`ExternalLinksMenu`, ícone ⋯), para os itens do site caberem na barra com alvos de toque de 38px
+- Grupo 2, links externos (tooltip com "↗"): Portfolio 3D, Empresas GV, Status dos serviços (status.brunokobi.tech), LinkedIn, GitHub. No celular ficam no menu "Mais" (`ExternalLinksMenu`, ícone ⋯), para os itens do site caberem na barra com alvos de toque de 38px
 - Respeita a área segura do iPhone (`env(safe-area-inset-bottom)`)
 - Idioma: `LanguageMenu`, um botão com a bandeira atual que abre para cima a lista dos 9 idiomas. Na primeira visita o idioma vem do país (GeoIP), como antes
 - `Item` (`Nav/Item/index.tsx`) recebe `url` (interno ou `http...`) ou `onClick`. A página ativa vem de `isActivePath` (`Nav/isActivePath.ts`): Home só na raiz, as demais também nas subrotas (`/blog/post` ativa Blog)

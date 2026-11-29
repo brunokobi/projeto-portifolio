@@ -55,7 +55,7 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-const INLINE_TOKEN = /\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*/g;
+const INLINE_TOKEN = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*/g;
 
 export function inlineToHtml(text: string): string {
   let out = "";
@@ -63,8 +63,9 @@ export function inlineToHtml(text: string): string {
   for (const match of text.matchAll(INLINE_TOKEN)) {
     const start = match.index ?? 0;
     out += escapeHtml(text.slice(last, start));
-    const [, bold, code, italic] = match;
-    if (bold !== undefined) out += `<strong>${escapeHtml(bold)}</strong>`;
+    const [, linkText, href, bold, code, italic] = match;
+    if (linkText !== undefined) out += `<a href="${escapeHtml(href)}">${escapeHtml(linkText)}</a>`;
+    else if (bold !== undefined) out += `<strong>${escapeHtml(bold)}</strong>`;
     else if (code !== undefined) out += `<code>${escapeHtml(code)}</code>`;
     else if (italic !== undefined) out += `<em>${escapeHtml(italic)}</em>`;
     last = start + match[0].length;
@@ -73,7 +74,7 @@ export function inlineToHtml(text: string): string {
 }
 
 export function plainText(text: string): string {
-  return text.replace(INLINE_TOKEN, (_m, bold, code, italic) => bold ?? code ?? italic ?? "");
+  return text.replace(INLINE_TOKEN, (_m, linkText, _href, bold, code, italic) => linkText ?? bold ?? code ?? italic ?? "");
 }
 
 export function blocksToHtml(blocks: Block[]): string {

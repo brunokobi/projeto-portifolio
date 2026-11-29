@@ -1,10 +1,10 @@
-import { Box, Heading, Image, Text, UnorderedList, OrderedList, ListItem } from "@chakra-ui/react";
+import { Box, Heading, Image, Link, Text, UnorderedList, OrderedList, ListItem } from "@chakra-ui/react";
 import { Fragment, type ReactNode } from "react";
 import type { Block } from "./posts";
 
-// Parser "markdown-lite" só pra **negrito**, `código inline` e *itálico* —
+// Parser "markdown-lite" só pra [link](https://...), **negrito**, `código inline` e *itálico* —
 // suficiente pro conteúdo dos posts, sem trazer uma lib de markdown pra isso.
-const INLINE_TOKEN = /\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*/g;
+const INLINE_TOKEN = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*(.+?)\*\*|`(.+?)`|\*(.+?)\*/g;
 
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
@@ -15,8 +15,14 @@ function renderInline(text: string): ReactNode[] {
     const start = match.index ?? 0;
     if (start > lastIndex) nodes.push(text.slice(lastIndex, start));
 
-    const [, bold, code, italic] = match;
-    if (bold !== undefined) {
+    const [, linkText, href, bold, code, italic] = match;
+    if (linkText !== undefined) {
+      nodes.push(
+        <Link href={href} isExternal color="#42c920" textDecoration="underline" key={key++}>
+          {linkText}
+        </Link>
+      );
+    } else if (bold !== undefined) {
       nodes.push(
         <Text as="b" color="#42c920" key={key++}>
           {bold}

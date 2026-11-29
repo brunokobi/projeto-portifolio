@@ -33,7 +33,7 @@ import { isCrawler } from "../../utils/isCrawler";
 // Ícones
 import { FaGlobe, FaReact } from "react-icons/fa";
 import { AiOutlineLinkedin, AiOutlineGithub, AiOutlineMail } from "react-icons/ai";
-import { MdOutlineNewspaper, MdBusiness } from "react-icons/md";
+import { MdOutlineNewspaper, MdBusiness, MdOutlineMonitorHeart } from "react-icons/md";
 import { RiAliensFill, RiRobotLine } from "react-icons/ri";
 import { IoMdRocket } from "react-icons/io";
 import { BiCube } from "react-icons/bi";
@@ -272,6 +272,7 @@ const Nav = () => {
   const externals = [
     { label: "Portfolio 3D", url: "https://brunokobi3d.netlify.app", icon: BiCube },
     { label: "Empresas GV", url: "https://empresas.brunokobi.tech/", icon: MdBusiness },
+    { label: "Status dos serviços", url: "https://status.brunokobi.tech/", icon: MdOutlineMonitorHeart },
     { label: intl.formatMessage({ id: "linkedin" }), url: "https://www.linkedin.com/in/brunokobi/", icon: AiOutlineLinkedin },
     { label: intl.formatMessage({ id: "github" }), url: "https://github.com/brunokobi", icon: AiOutlineGithub },
   ];

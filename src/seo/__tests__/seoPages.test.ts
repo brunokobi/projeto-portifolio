@@ -9,6 +9,7 @@ import {
   buildSeoPages,
   buildSitemap,
   inlineToHtml,
+  plainText,
   seoFileFor,
 } from "../seoPages";
 
@@ -38,6 +39,14 @@ describe("seoPages", () => {
   it("escapa HTML e converte negrito, código e itálico", () => {
     expect(inlineToHtml("**a** `<b>` *c*")).toBe("<strong>a</strong> <code>&lt;b&gt;</code> <em>c</em>");
     expect(blocksToHtml([{ type: "list", ordered: true, items: ["x"] }])).toBe("<ol><li>x</li></ol>");
+  });
+
+  it("converte links https e ignora links de outros esquemas", () => {
+    expect(inlineToHtml("veja [o status](https://status.brunokobi.tech) aqui")).toBe(
+      'veja <a href="https://status.brunokobi.tech">o status</a> aqui'
+    );
+    expect(inlineToHtml("[x](javascript:alert(1))")).toBe("[x](javascript:alert(1))");
+    expect(plainText("veja [o status](https://status.brunokobi.tech)")).toBe("veja o status");
   });
 
   it("não fala em mestrando no texto para buscadores", () => {

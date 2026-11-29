@@ -1,5 +1,5 @@
 // Conteúdo dos posts do blog dev — array simples versionado no git, sem CMS.
-// Formato "markdown-lite": **negrito**, `código inline`, *itálico* dentro de
+// Formato "markdown-lite": [link](https://...), **negrito**, `código inline`, *itálico* dentro de
 // paragraph/list são renderizados pelo PostRenderer (ver renderInline).
 // Nunca colocar IP/chave/dado sensível real aqui — sempre placeholder.
 
@@ -21,6 +21,132 @@ export interface Post {
 }
 
 export const posts: Post[] = [
+  {
+    slug: "status-uptime-kuma",
+    title: "status.brunokobi.tech: uma página de status para os 31 serviços da minha VPS",
+    date: "2026-11-29",
+    tags: ["DevOps", "Monitoramento", "Uptime Kuma", "Docker", "Traefik", "Infra"],
+    excerpt:
+      "Coloquei no ar uma página pública de status com o Uptime Kuma: sites, APIs, containers e até as rotinas de backup, cada um com histórico e validade do certificado. Como montei, como cadastrei 31 monitores de uma vez e o que ela não cobre.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "A minha VPS na Oracle Cloud já roda bastante coisa: o painel de empresas da Grande Vitória, o n8n do JARVIS, o Whisper e o Piper, o BPMN Assistant, a Rafanutri, o Arkon, o Copa Aspirador e mais alguns. Até hoje eu só descobria que algo tinha caído quando ia usar. Agora existe [status.brunokobi.tech](https://status.brunokobi.tech), uma página pública que mostra, minuto a minuto, o que está de pé.",
+      },
+      {
+        type: "image",
+        src: "/blog/status/pagina-status.webp",
+        alt: "Página de status com o tema do portfólio: fundo preto, título verde e a lista de sites com 100% de disponibilidade",
+        caption: "A página pública, com o mesmo visual do portfólio.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "**Uptime Kuma 2** num container na VPS, atrás do Traefik, com HTTPS da Let's Encrypt e Cloudflare na frente.",
+          "**31 monitores** em 4 grupos: 9 sites, 6 APIs, 12 containers e 4 rotinas agendadas.",
+          "Sites e APIs são checados por HTTP a cada **60 segundos**, com 2 tentativas antes de marcar queda, e a página mostra quantos dias faltam para o certificado vencer.",
+          "As rotinas (backups, publicação do dataset) usam o modo **push**: o próprio cron avisa quando termina bem; se o aviso não chega no prazo, o monitor fica vermelho.",
+          "Os monitores foram criados por um **script Python direto no banco SQLite** do Kuma, em vez de 31 cadastros na mão.",
+          "Container limitado a **512 MB e meia CPU**; usa cerca de 130 MB.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. Por que o Uptime Kuma" },
+      {
+        type: "paragraph",
+        text:
+          "Eu queria algo self-hosted, leve o bastante para dividir a VPS gratuita (2 OCPU e 12 GB) com tudo o que já roda nela, e que tivesse uma página pública bonita sem eu ter que escrever front. O Uptime Kuma faz exatamente isso: é um container só, guarda tudo num SQLite, tem checagem HTTP, de container Docker e de push, e já vem com página de status.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O portfólio já tinha um card de status na página de projetos, mas ele testa só dois serviços e roda no navegador de quem está visitando. O Kuma checa do servidor, o tempo todo, e guarda o histórico.",
+      },
+      { type: "heading", level: 2, text: "2. O container" },
+      {
+        type: "code",
+        language: "yaml",
+        code:
+          "services:\n  uptime-kuma:\n    image: louislam/uptime-kuma:2\n    restart: unless-stopped\n    volumes:\n      - uptime-kuma-data:/app/data\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    mem_limit: 512m\n    cpus: 0.5\n    networks: [coolify]\n    labels:\n      - traefik.enable=true\n      - traefik.docker.network=coolify\n      - traefik.http.routers.uptime-kuma.rule=Host(`status.brunokobi.tech`)\n      - traefik.http.routers.uptime-kuma.tls.certresolver=letsencrypt\n      - traefik.http.services.uptime-kuma.loadbalancer.server.port=3001",
+      },
+      {
+        type: "list",
+        items: [
+          "O **socket do Docker** entra só como leitura (`:ro`): o Kuma precisa dele para saber se um container está rodando, e não precisa mandar nada para o Docker.",
+          "O label `traefik.docker.network` parece detalhe, mas já me custou uma tarde em outro serviço: quando o container está em mais de uma rede e o label falta, o Traefik pode escolher um IP que ele não alcança, e a rota fica pendurada até dar timeout, sem nenhum erro no log.",
+          "Os limites de memória e CPU garantem que o monitoramento nunca dispute recurso com o que ele está monitorando.",
+        ],
+      },
+      { type: "heading", level: 2, text: "3. 31 monitores sem clicar 31 vezes" },
+      {
+        type: "paragraph",
+        text:
+          "Cadastrar tudo pelo painel seria lento e impossível de repetir se eu precisasse recriar a VPS. Então escrevi um script em Python que, com o container parado, abre o `kuma.db` e insere os monitores, os grupos e a página de status. Ele é **idempotente**: se um monitor com o mesmo nome já existe, não cria de novo, e a página só tem o CSS e o título atualizados.",
+      },
+      {
+        type: "code",
+        language: "bash",
+        code:
+          "docker stop uptime-kuma\nsudo python3 -I seed_monitores.py <volume>/kuma.db status-page-gv.css\ndocker start uptime-kuma",
+      },
+      {
+        type: "list",
+        items: [
+          "**Sites (9)**: Empresas GV, Rafanutri, BPMN Assistant, Matriz RCM, Whisper, Arkon, Copa Aspirador, Plano de estudo e Resultados do TCC.",
+          "**APIs (6)**: Kobi Intelligence Hub, n8n (`/healthz`), Directus da Rafanutri (`/server/ping`), BPF Check, Arkon e Piper TTS. Sempre que o serviço tem uma rota de saúde, é ela que o monitor chama.",
+          "**Containers (12)**: os bancos Postgres, o Neo4j, as APIs internas, o container de geocodificação do dataset e o proxy e o banco do Coolify. Os apps criados pelo Coolify ganham nome aleatório, então esses ficam cobertos pela checagem HTTP do site.",
+          "**Rotinas (4)**: backup diário da VPS no Google Drive, backup diário da Rafanutri, publicação do dataset a cada 2 horas e a tentativa automática de recriar a minha outra VPS.",
+        ],
+      },
+      { type: "heading", level: 2, text: "4. Monitorar o que não tem URL: os crons" },
+      {
+        type: "paragraph",
+        text:
+          "Um backup que parou de rodar não derruba nenhum site, e é justamente o tipo de falha que só se descobre no dia em que precisa dele. Para isso o Kuma tem o monitor do tipo **push**: em vez de ele perguntar, é o cron que avisa. No fim de cada rotina, se tudo deu certo, o script chama uma URL com um token próprio.",
+      },
+      {
+        type: "code",
+        language: "bash",
+        code:
+          "# no fim do script de backup, só se o log confirmar o envio ao Drive\ngrep -q \"ok .* drive ok\" \"$LOG\" && curl -fsS \"https://status.brunokobi.tech/api/push/<token>\" > /dev/null",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Cada monitor tem um prazo: 26 horas para os backups diários (um dia mais uma folga), 3 horas para a publicação de 2 em 2 horas e 20 minutos para a rotina que roda a cada 5. Se o aviso não chega dentro do prazo, o monitor fica vermelho. O detalhe importante é avisar **só no sucesso**: um backup que roda mas falha no upload não pode contar como feito.",
+      },
+      {
+        type: "image",
+        src: "/blog/status/rotinas-push.webp",
+        alt: "Grupo Rotinas da página de status com os quatro monitores do tipo push",
+        caption:
+          "As rotinas logo depois do cadastro: só a de 5 em 5 minutos já tinha avisado; os backups diários aparecem na primeira execução da madrugada.",
+      },
+      { type: "heading", level: 2, text: "5. O visual" },
+      {
+        type: "paragraph",
+        text:
+          "A página padrão do Kuma é funcional, mas eu queria que ela parecesse parte do portfólio. O Kuma aceita CSS próprio na página de status, então escrevi um tema com a mesma identidade: fundo preto com estrelas, verde `#42c920`, fonte Poppins, porcentagens em pílulas verdes translúcidas e cards pretos com borda suave. Também tirei o logo e o rodapé, e deixei a página fora dos buscadores, porque ela é para consulta, não para aparecer no Google.",
+      },
+      { type: "heading", level: 2, text: "6. O que ela não cobre" },
+      {
+        type: "list",
+        items: [
+          "**A própria VPS caindo**: se a máquina inteira sair do ar, a página de status cai junto. Para isso continua o UptimeRobot, de fora, chamando o painel de empresas a cada 5 minutos (o que de quebra gera uso real e ajuda a Oracle a não considerar a máquina ociosa).",
+          "**CPU, memória e disco**: o Kuma diz se o serviço responde, não quanto recurso ele está usando. Isso continua com `docker stats` e `sar`.",
+          "**Alertas**: por enquanto a página só mostra. O próximo passo é ligar um aviso no Telegram quando algo ficar vermelho.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "Foi uma das melhorias com mais retorno pelo tempo investido: um container, um script e um CSS. Agora, quando alguém me pergunta se o painel de empresas ou o JARVIS estão funcionando, a resposta é um link: [status.brunokobi.tech](https://status.brunokobi.tech). E as rotinas que antes falhavam em silêncio passaram a ter um semáforo.",
+      },
+    ],
+  },
   {
     slug: "jarvis-whisper-piper",
     title: "Dando voz ao JARVIS: Whisper e Piper rodando na minha VPS",

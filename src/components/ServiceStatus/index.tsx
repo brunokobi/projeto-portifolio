@@ -248,15 +248,28 @@ const ServiceStatus = () => {
         <Text fontSize="xs" color="whiteAlpha.400">
           {checkedAt ? `Última checagem: ${formatTime(checkedAt)} · repete a cada 60s` : "Checando..."}
         </Text>
-        <Button
-          size="xs"
-          variant="outline"
-          colorScheme="green"
-          onClick={recheck}
-          isDisabled={checking}
-        >
-          Verificar de novo
-        </Button>
+        <HStack spacing={2}>
+          <Button
+            as="a"
+            href="https://status.brunokobi.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            size="xs"
+            variant="ghost"
+            colorScheme="green"
+          >
+            Todos os serviços ↗
+          </Button>
+          <Button
+            size="xs"
+            variant="outline"
+            colorScheme="green"
+            onClick={recheck}
+            isDisabled={checking}
+          >
+            Verificar de novo
+          </Button>
+        </HStack>
       </HStack>
     </Box>
   );
