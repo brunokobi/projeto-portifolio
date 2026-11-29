@@ -55,7 +55,7 @@ function AppContent() {
       const anchor = (e.target as HTMLElement).closest("a");
       if (!anchor) return;
       const href = anchor.getAttribute("href") ?? "";
-      if (!href || href === "#" || href.startsWith("javascript")) return;
+      if (!href) return;
       const label = (anchor.textContent ?? "").trim().slice(0, 50) || href;
       trackClick({ event: "link_click", page: href, extra: label });
     };

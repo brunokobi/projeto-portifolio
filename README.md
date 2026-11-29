@@ -362,7 +362,7 @@ $$;
 
 > **Complexidade:** ⭐⭐⭐ — Netlify Functions + Telegram Bot API + geolocalização pelo header da Netlify + limite por conversa
 
-A function `track.ts` avisa no Telegram, sem expor o token no navegador, quando alguém visita uma página, abre ou envia o contato, abre o chat, o mapa ou as notícias, clica num link externo ou no item do JARVIS no menu.
+A function `track.ts` avisa no Telegram, sem expor o token no navegador, quando alguém visita o site, abre ou envia o contato, clica num link externo ou no item do JARVIS no menu. Para não encher o Telegram, vai **uma visita por sessão** (com a página de entrada), cada outro evento uma vez por sessão, só cliques em links que saem do site, e nada de robôs de busca nem navegadores automatizados (`src/utils/track.ts`). A function também descarta eventos desconhecidos e user-agents de robôs.
 
 As conversas do JARVIS também chegam, enviadas por `n8n-chat.ts` (`netlify/lib/chatAlert.ts`):
 
