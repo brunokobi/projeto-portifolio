@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Status-Live%20em%20Produção-brightgreen?style=for-the-badge&logo=netlify&logoColor=white" />
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Deploy-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" />
-  <img src="https://img.shields.io/badge/Testes-195%20passando-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" />
+  <img src="https://img.shields.io/badge/Testes-208%20passando-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" />
 </p>
 
@@ -116,7 +116,7 @@ ArcGIS Living Atlas, Nominatim, ipapi.co, Google Translate
 | Voz | Piper TTS e Whisper (VPS) + Web Speech API | Fala, transcrição e alternativa do navegador |
 | E-mail | Resend | Aviso de novo contato |
 | Infra | Oracle Cloud VPS + Cloudflare + Traefik | n8n, Piper, Whisper e API do dataset |
-| Qualidade | ESLint 9, Prettier, Vitest, Playwright | 195 testes unitários e 5 E2E |
+| Qualidade | ESLint 9, Prettier, Vitest, Playwright | 208 testes unitários e 5 E2E |
 | Observabilidade | OpenTelemetry | Traces das Netlify Functions |
 | Deploy | Netlify + GitHub Actions | Deploy a cada push na `main` |
 
@@ -299,7 +299,7 @@ Agrega **54 feeds RSS** de IA (OpenAI, Anthropic, DeepMind, NVIDIA, pesquisa, im
 
 - **Blog dev** (`src/pages/DevBlog/`): posts versionados no código, em blocos (títulos, texto, listas, código e imagens), sobre os projetos: JARVIS, o dataset da Grande Vitória, o jogo Copa Aspirador, o globo e a VPS da Oracle.
 - **Projetos:** cards com demo, código e tags, nos 9 idiomas. O JARVIS também lê esses textos.
-- **Status ao vivo** (`ServiceStatus`), no topo de `/projects`: confere a cada 60 s se o n8n e o dataset estão no ar, com a latência medida no navegador do visitante. A checagem carrega uma imagem de cada serviço, porque o bloqueio ORB do Chrome dava falso "offline" com `fetch` em `no-cors`. Os números do dataset vêm da function `infra-stats` (a API não libera CORS), com cache de 5 min; se falhar, o bloco some.
+- **Status ao vivo** (`ServiceStatus`), no topo de `/projects`: confere a cada 60 s se o n8n e o dataset estão no ar, com a latência medida no navegador do visitante. A checagem carrega uma imagem de cada serviço, porque o bloqueio ORB do Chrome dava falso "offline" com `fetch` em `no-cors`. Os números do dataset vêm da function `infra-stats` (a API não libera CORS), com cache de 5 min; se falhar, o bloco some. O botão "Todos os serviços ↗" abre o painel completo em [status.brunokobi.tech](https://status.brunokobi.tech), que também tem atalho no menu ("Status dos serviços").
 - **Home:** 10 frases se alternam como numa máquina de escrever: cada uma fica 3,8 s inteira, há um intervalo de 0,6 s entre elas, o cursor pisca e a frase não é apagada com o mouse em cima.
 
 ---
@@ -400,14 +400,15 @@ Usa `SimpleSpanProcessor` com `forceFlush()` antes de cada resposta: em serverle
 
 ## 🧪 Testes e CI
 
-> **Complexidade:** ⭐⭐⭐⭐ — 195 testes Vitest + Playwright E2E + GitHub Actions + Lighthouse CI
+> **Complexidade:** ⭐⭐⭐⭐ — 208 testes Vitest + Playwright E2E + GitHub Actions + Lighthouse CI
 
-**195 testes unitários** (Vitest) em 34 arquivos, cobrindo, entre outros:
+**208 testes unitários** (Vitest) em 37 arquivos, cobrindo, entre outros:
 
 - **Globo:** satélites, ISS, terremotos, vulcões, furacões, vento, tamanho dos ícones e nomes de cidades que não se sobrepõem.
 - **JARVIS:** widget (microfone e conversa por voz), Piper, Whisper, perfil gerado no build, formatação das respostas e alerta no Telegram.
 - **Notícias:** parser RSS, scoring, spam e relevância.
 - **Interface:** WeatherBar, ServiceStatus, contato, menu, frases da Home, datas do blog, ErrorBoundary e idiomas.
+- **Avisos no Telegram:** uma visita por sessão, só cliques em links externos e nada de robôs (`track`).
 - **SEO:** HTML por rota, prévias, sitemap, redirecionamentos e IndexNow.
 
 **5 testes E2E** (Playwright, Chromium): a Home carrega sem erros, o menu aparece, `/about` e `/projects` renderizam e uma rota inexistente não quebra o app.
