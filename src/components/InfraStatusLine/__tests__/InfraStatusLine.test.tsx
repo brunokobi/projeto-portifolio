@@ -38,5 +38,6 @@ describe("InfraStatusLine", () => {
     expect(describeSummary({ total: 31, online: 28, down: 3, pending: 0 }).text).toBe(
       "Infra própria · 3 serviços fora do ar"
     );
+    expect(describeSummary({ total: 31, online: 29, down: 0, pending: 2 }).short).toBe("Infra no ar · 29/31 online");
   });
 });

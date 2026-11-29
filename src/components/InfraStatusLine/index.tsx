@@ -26,7 +26,7 @@ const InfraStatusLine = () => {
     };
   }, []);
 
-  const { color, text } = describeSummary(summary);
+  const { color, text, short } = describeSummary(summary);
 
   return (
     <Link
@@ -56,11 +56,17 @@ const InfraStatusLine = () => {
           boxShadow={summary ? `0 0 8px ${color}` : undefined}
           animation={summary ? "infraStatusPulse 2s ease-in-out infinite" : undefined}
         />
-        <Text fontSize="sm" color="whiteAlpha.800" noOfLines={1}>
+        <Text fontSize="sm" color="whiteAlpha.800" noOfLines={1} display={{ base: "none", md: "block" }}>
           {text}
         </Text>
+        <Text fontSize="sm" color="whiteAlpha.800" noOfLines={1} display={{ base: "block", md: "none" }} aria-hidden="true">
+          {short}
+        </Text>
         <Text fontSize="sm" color="#42c920" flexShrink={0}>
-          ver status ↗
+          <Box as="span" display={{ base: "none", md: "inline" }}>
+            ver status{" "}
+          </Box>
+          ↗
         </Text>
       </HStack>
     </Link>
