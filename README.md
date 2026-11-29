@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Status-Live%20em%20Produção-brightgreen?style=for-the-badge&logo=netlify&logoColor=white" />
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Deploy-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" />
-  <img src="https://img.shields.io/badge/Testes-208%20passando-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" />
+  <img src="https://img.shields.io/badge/Testes-207%20passando-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" />
 </p>
 
@@ -86,7 +86,7 @@ Netlify Functions  Supabase       Netlify Fn n8n-chat     Áudio direto do naveg
 - chat (contato)   + RLS                │                      │
   → Resend                              ▼                      ▼
 - track → Telegram              Cloudflare (proxy) → Traefik (Coolify)
-- infra-stats                            │
+- infra-status                           │
                           Oracle Cloud VPS (ARM64, self-hosted)
                           ┌──────────────────────────────────────┐
                           │ n8n: agente JARVIS                    │
@@ -116,7 +116,7 @@ ArcGIS Living Atlas, Nominatim, ipapi.co, Google Translate
 | Voz | Piper TTS e Whisper (VPS) + Web Speech API | Fala, transcrição e alternativa do navegador |
 | E-mail | Resend | Aviso de novo contato |
 | Infra | Oracle Cloud VPS + Cloudflare + Traefik | n8n, Piper, Whisper e API do dataset |
-| Qualidade | ESLint 9, Prettier, Vitest, Playwright | 208 testes unitários e 5 E2E |
+| Qualidade | ESLint 9, Prettier, Vitest, Playwright | 207 testes unitários e 5 E2E |
 | Observabilidade | OpenTelemetry | Traces das Netlify Functions |
 | Deploy | Netlify + GitHub Actions | Deploy a cada push na `main` |
 
@@ -299,7 +299,7 @@ Agrega **54 feeds RSS** de IA (OpenAI, Anthropic, DeepMind, NVIDIA, pesquisa, im
 
 - **Blog dev** (`src/pages/DevBlog/`): posts versionados no código, em blocos (títulos, texto, listas, código e imagens), sobre os projetos: JARVIS, o dataset da Grande Vitória, o jogo Copa Aspirador, o globo e a VPS da Oracle.
 - **Projetos:** cards com demo, código e tags, nos 9 idiomas. O JARVIS também lê esses textos.
-- **Status ao vivo** (`ServiceStatus`), no topo de `/projects`: confere a cada 60 s se o n8n e o dataset estão no ar, com a latência medida no navegador do visitante. A checagem carrega uma imagem de cada serviço, porque o bloqueio ORB do Chrome dava falso "offline" com `fetch` em `no-cors`. Os números do dataset vêm da function `infra-stats` (a API não libera CORS), com cache de 5 min; se falhar, o bloco some. O botão "Todos os serviços ↗" abre o painel completo em [status.brunokobi.tech](https://status.brunokobi.tech), que também tem atalho no menu ("Status dos serviços").
+- **Status da infra** (`InfraStatusLine`), no topo de `/projects`: uma linha "Infra própria no ar · 29 de 31 serviços online · ver status ↗" que leva a [status.brunokobi.tech](https://status.brunokobi.tech). O resumo vem da página pública do Uptime Kuma pela function `infra-status` (cache de 60 s); se ela falhar, a linha continua como link, sem números. Os números do dataset e a latência medida no navegador do visitante ficam na aba "Projetos" do painel de status. Também há o atalho "Status dos serviços" no menu.
 - **Home:** 10 frases se alternam como numa máquina de escrever: cada uma fica 3,8 s inteira, há um intervalo de 0,6 s entre elas, o cursor pisca e a frase não é apagada com o mouse em cima.
 
 ---
@@ -400,14 +400,14 @@ Usa `SimpleSpanProcessor` com `forceFlush()` antes de cada resposta: em serverle
 
 ## 🧪 Testes e CI
 
-> **Complexidade:** ⭐⭐⭐⭐ — 208 testes Vitest + Playwright E2E + GitHub Actions + Lighthouse CI
+> **Complexidade:** ⭐⭐⭐⭐ — 207 testes Vitest + Playwright E2E + GitHub Actions + Lighthouse CI
 
-**208 testes unitários** (Vitest) em 37 arquivos, cobrindo, entre outros:
+**207 testes unitários** (Vitest) em 38 arquivos, cobrindo, entre outros:
 
 - **Globo:** satélites, ISS, terremotos, vulcões, furacões, vento, tamanho dos ícones e nomes de cidades que não se sobrepõem.
 - **JARVIS:** widget (microfone e conversa por voz), Piper, Whisper, perfil gerado no build, formatação das respostas e alerta no Telegram.
 - **Notícias:** parser RSS, scoring, spam e relevância.
-- **Interface:** WeatherBar, ServiceStatus, contato, menu, frases da Home, datas do blog, ErrorBoundary e idiomas.
+- **Interface:** WeatherBar, linha de status da infra, contato, menu, frases da Home, datas do blog, ErrorBoundary e idiomas.
 - **Avisos no Telegram:** uma visita por sessão, só cliques em links externos e nada de robôs (`track`).
 - **SEO:** HTML por rota, prévias, sitemap, redirecionamentos e IndexNow.
 

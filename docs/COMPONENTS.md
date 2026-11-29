@@ -177,7 +177,7 @@ DevBlog copia esse design:
 
 ## `Projects`
 **Arquivo:** `src/pages/Projects/index.tsx`  
-**Responsabilidade:** cards dos projetos (`ProjectCard`) e o `ServiceStatus` no topo
+**Responsabilidade:** cards dos projetos (`ProjectCard`) e a linha de status da infra (`InfraStatusLine`, link para status.brunokobi.tech) no topo
 
 - Cada card tem título e descrição nos arquivos de idioma (`projectNt`/`projectNd`), imagem em `src/assets/img/`, demo, código e tags
 - Ordem atual: Dataset Grande Vitória (`project16`), JARVIS (`project14`), Copa Aspirador (`project19`), Tabela ACFDV, Letrinhas Mágicas, Frota Realtime, Arkon, Mega-Sena IA, BPF Check, Portfólio 3D e os projetos da faculdade

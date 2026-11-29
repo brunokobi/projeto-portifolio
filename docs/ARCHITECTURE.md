@@ -76,10 +76,10 @@ Resposta  → speak() → playPiper(): texto sem markdown, dividido em trechos (
 
 ### Status da infra (página Projetos)
 ```
-ServiceStatus → <img> de ping em n8n.brunokobi.tech e empresas.brunokobi.tech (status + latência, a cada 60s)
-              → GET /.netlify/functions/infra-stats
-              → infra-stats.ts → GET https://empresas.brunokobi.tech/estatisticas (cache 5 min)
-              ← { empresas, municipios, processosJudiciais, socios, empresasComPendencia, fetchedAt }
+InfraStatusLine → GET /.netlify/functions/infra-status (a cada 60s)
+                → infra-status.ts → GET https://status.brunokobi.tech/api/status-page/heartbeat/vpsrafa (cache 60s)
+                ← { total, online, down, pending }   (último batimento de cada monitor, netlify/lib/kumaStatus.ts)
+Números do dataset e latência do navegador: aba "Projetos" do painel status.brunokobi.tech (fora deste repo)
 ```
 
 ### SEO: HTML por rota gerado no build
