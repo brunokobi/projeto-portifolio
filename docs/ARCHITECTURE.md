@@ -89,7 +89,7 @@ npm run build
       → buildSeoPages (src/seo/seoPages.ts): uma página por rota estática e por post do blog
       → dist/index.html recebe a Home; as outras viram dist/seo/<rota>.html
         (título, descrição, canonical, Open Graph, Twitter Card, JSON-LD e o texto da página dentro de #root)
-      → dist/sitemap.xml com todas as páginas
+      → dist/sitemap.xml com todas as páginas indexáveis (sem /news)
       → dist/_redirects começa com o 301 do brunokobi.netlify.app e as regras "/<rota> /seo/<rota>.html 200"
 Navegação no app → applyRouteMeta (src/seo/routeMeta.ts) troca título, descrição e canonical
 Deploy de produção → netlify/functions/deploy-succeeded.ts → IndexNow com as URLs do sitemap
@@ -102,6 +102,7 @@ Deploy de produção → netlify/functions/deploy-succeeded.ts → IndexNow com 
 - A chave do IndexNow é pública por definição: fica em `public/<chave>.txt` e em `netlify/lib/indexNow.ts`
 - Google AdSense: o portfólio é o domínio principal (`brunokobi.tech`) cadastrado no AdSense, mas **não exibe anúncios**. Tem só a verificação: `public/ads.txt` (vendedor autorizado `pub-1803671473296579`) e a meta `google-adsense-account` no `<head>` do `index.html`, fora do bloco de SEO, para valer em todas as rotas. Os anúncios aparecem no subdomínio `empresas.brunokobi.tech` (repo `projeto_grande_vitoria_empresas`), só para quem não é assinante. Política de privacidade em `/privacidade` (texto em `src/data/privacidade.ts`, usado na página e no HTML do build), com o aviso de cookies de publicidade que o AdSense exige; link no menu (grupo dos links externos). A primeira revisão do AdSense (03/12/2026) reprovou o site quando ele ainda não tinha essa página
 - O `robots.txt` aponta para `https://brunokobi.tech/sitemap.xml` e bloqueia `/seo/` (os arquivos só são servidos pelas rotas)
+- `/news` fica fora do índice (só agrega notícias de terceiros, o que pesa contra no AdSense): `noindex: true` em `ROUTE_META` vira `<meta name="robots" content="noindex, follow">` no HTML gerado e na navegação (`applyRouteMeta`), a página sai do sitemap e o `netlify.toml` manda `X-Robots-Tag: noindex, follow`
 
 ### Tempo Real (Polling)
 ```

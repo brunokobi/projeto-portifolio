@@ -3,7 +3,12 @@ export const SITE_URL = "https://brunokobi.tech";
 export interface RouteMeta {
   title: string;
   description: string;
+  /** Página fora do índice dos buscadores (ex.: /news só agrega conteúdo de terceiros). */
+  noindex?: boolean;
 }
+
+export const ROBOTS_INDEX = "index, follow, max-image-preview:large";
+export const ROBOTS_NOINDEX = "noindex, follow";
 
 export const ROUTE_META: Record<string, RouteMeta> = {
   "/": {
@@ -35,6 +40,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     title: "Notícias de IA em tempo real — 54 fontes globais | Bruno Kobi",
     description:
       "Painel com notícias de inteligência artificial de 54 fontes globais (OpenAI, Anthropic, DeepMind, NVIDIA, pesquisa e Brasil), pontuadas por relevância e traduzidas para o português.",
+    noindex: true,
   },
   "/chat": {
     title: "JARVIS — assistente virtual com voz | Bruno Kobi",
@@ -75,4 +81,5 @@ export function applyRouteMeta(path: string, meta: RouteMeta) {
   setMeta('meta[property="og:url"]', "content", url);
   setMeta('meta[name="twitter:title"]', "content", meta.title);
   setMeta('meta[name="twitter:description"]', "content", meta.description);
+  setMeta('meta[name="robots"]', "content", meta.noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX);
 }

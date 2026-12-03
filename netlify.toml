@@ -2,6 +2,12 @@
   command = "npm run build"
   publish = "dist"
 
+# /news só agrega notícias de terceiros: fica fora do índice dos buscadores.
+[[headers]]
+  for = "/news"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
 [[headers]]
   for = "/jarvis/*"
   [headers.values]

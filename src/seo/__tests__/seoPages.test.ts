@@ -69,7 +69,18 @@ describe("seoPages", () => {
 
   it("lista todas as páginas no sitemap com o domínio oficial", () => {
     const xml = buildSitemap(pages);
-    expect(xml.match(/<loc>/g)).toHaveLength(pages.length);
+    expect(xml.match(/<loc>/g)).toHaveLength(pages.filter((p) => !p.noindex).length);
     expect(xml).not.toContain("netlify.app");
+  });
+
+  it("deixa /news fora do índice: meta robots noindex e fora do sitemap", () => {
+    const html =
+      '<html><head><meta name="robots" content="index, follow, max-image-preview:large" />' +
+      '<!--seo:start--><title>x</title><!--seo:end--></head><body><div id="root"></div></body></html>';
+    const news = pages.find((p) => p.path === "/news")!;
+    const about = pages.find((p) => p.path === "/about")!;
+    expect(applySeo(html, news)).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(applySeo(html, about)).toContain('<meta name="robots" content="index, follow, max-image-preview:large" />');
+    expect(buildSitemap(pages)).not.toContain("https://brunokobi.tech/news<");
   });
 });

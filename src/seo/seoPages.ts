@@ -1,7 +1,7 @@
 import type { Block, Post } from "../pages/DevBlog/posts";
 import { PRIVACIDADE, PRIVACIDADE_ATUALIZADA } from "../data/privacidade";
 import { EXPERIENCE_ORDER } from "../utils/jarvisProfile";
-import { ROUTE_META, SITE_URL, canonicalUrl, postTitle } from "./routeMeta";
+import { ROBOTS_INDEX, ROBOTS_NOINDEX, ROUTE_META, SITE_URL, canonicalUrl, postTitle } from "./routeMeta";
 
 export { SITE_URL, canonicalUrl };
 export const SITE_NAME = "Bruno Kobi";
@@ -20,6 +20,7 @@ export interface SeoPage {
   lastmod?: string;
   changefreq: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
+  noindex?: boolean;
 }
 
 interface CurriculoLike {
@@ -430,7 +431,10 @@ const ROOT_DIV = /<div id="root"><\/div>/;
 
 export function applySeo(html: string, p: SeoPage): string {
   if (!SEO_BLOCK.test(html) || !ROOT_DIV.test(html)) throw new Error("index.html sem os marcadores de SEO");
+  const robots = `<meta name="robots" content="${ROBOTS_INDEX}" />`;
+  if (p.noindex && !html.includes(robots)) throw new Error("index.html sem a meta robots padrão");
   return html
+    .replace(robots, () => `<meta name="robots" content="${p.noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX}" />`)
     .replace(SEO_BLOCK, () => `<!--seo:start-->\n    ${headTags(p)}\n    <!--seo:end-->`)
     .replace(ROOT_DIV, () => `<div id="root">${p.body}</div>`);
 }
@@ -455,7 +459,7 @@ export function buildRedirects(pages: SeoPage[]): string {
 }
 
 export function buildSitemap(pages: SeoPage[]): string {
-  const urls = pages.map((p) =>
+  const urls = pages.filter((p) => !p.noindex).map((p) =>
     [
       "  <url>",
       `    <loc>${canonicalUrl(p.path)}</loc>`,
