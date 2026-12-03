@@ -22,6 +22,7 @@ const Mapa = lazy(() => import("../pages/Map/index"));
 const News = lazy(() => import("../pages/News/index"));
 const DevBlog = lazy(() => import("../pages/DevBlog/index"));
 const Chat = lazy(() => import("../pages/Chat"));
+const Privacidade = lazy(() => import("../pages/Privacidade"));
 
 const PageLoader = () => (
   <Box h="100vh" display="flex" alignItems="center" justifyContent="center" bg="black">
@@ -82,6 +83,7 @@ const Router = () => {
             <Route path="/blog" element={<DevBlog />} />
             <Route path="/blog/:slug" element={<DevBlog />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/privacidade" element={<Privacidade />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

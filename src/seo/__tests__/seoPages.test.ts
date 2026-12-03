@@ -18,6 +18,13 @@ const TEMPLATE =
   '<html><head><!--seo:start--><title>x</title><!--seo:end--></head><body><div id="root"></div></body></html>';
 
 describe("seoPages", () => {
+  it("política de privacidade com o aviso de cookies do AdSense no HTML", () => {
+    const p = pages.find((x) => x.path === "/privacidade")!;
+    expect(p.body).toContain("Política de privacidade");
+    expect(p.body).toContain("adssettings.google.com");
+    expect(p.body).toContain("policies.google.com/technologies/partner-sites");
+  });
+
   it("gera uma página por rota e por post, com título e descrição próprios", () => {
     const paths = pages.map((p) => p.path);
     expect(paths).toEqual(expect.arrayContaining(["/", "/about", "/projects", "/blog", "/curriculo"]));

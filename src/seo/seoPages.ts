@@ -1,4 +1,5 @@
 import type { Block, Post } from "../pages/DevBlog/posts";
+import { PRIVACIDADE, PRIVACIDADE_ATUALIZADA } from "../data/privacidade";
 import { EXPERIENCE_ORDER } from "../utils/jarvisProfile";
 import { ROUTE_META, SITE_URL, canonicalUrl, postTitle } from "./routeMeta";
 
@@ -44,6 +45,7 @@ const NAV_LINKS: [string, string][] = [
   ["/blog", "Blog"],
   ["/news", "Notícias de IA"],
   ["/chat", "JARVIS"],
+  ["/privacidade", "Privacidade"],
 ];
 
 export function escapeHtml(text: string): string {
@@ -327,6 +329,25 @@ export function buildSeoPages({ messages, curriculo, posts, ogImageFor }: SeoInp
       ),
       changefreq: "yearly",
       priority: 0.4,
+    },
+    {
+      path: "/privacidade",
+      ...ROUTE_META["/privacidade"],
+      image: DEFAULT_OG_IMAGE,
+      type: "website",
+      jsonLd: [],
+      body: page(
+        "Política de privacidade",
+        [
+          `<p>Última atualização: <time datetime="${PRIVACIDADE_ATUALIZADA}">${PRIVACIDADE_ATUALIZADA}</time></p>`,
+          ...PRIVACIDADE.map(
+            (sec) => `<h2>${escapeHtml(sec.titulo)}</h2>\n${sec.paragrafos.map((t) => `<p>${inlineToHtml(t)}</p>`).join("\n")}`
+          ),
+        ].join("\n")
+      ),
+      lastmod: PRIVACIDADE_ATUALIZADA,
+      changefreq: "yearly",
+      priority: 0.3,
     },
   ];
 

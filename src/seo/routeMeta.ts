@@ -45,6 +45,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     title: "Mapa 3D com ArcGIS | Bruno Kobi",
     description: "Mapa 3D interativo feito com o ArcGIS Maps SDK, com terreno, nuvens e fotos próprias nos marcadores.",
   },
+  "/privacidade": {
+    title: "Política de privacidade | Bruno Kobi",
+    description:
+      "Como o portfólio brunokobi.tech trata os seus dados: formulário de contato, conversa com o JARVIS, estatísticas de visita, localização, cookies de publicidade do Google AdSense e seus direitos pela LGPD.",
+  },
 };
 
 export function postTitle(title: string): string {

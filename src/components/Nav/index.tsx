@@ -33,7 +33,7 @@ import { isCrawler } from "../../utils/isCrawler";
 // Ícones
 import { FaGlobe, FaReact } from "react-icons/fa";
 import { AiOutlineLinkedin, AiOutlineGithub, AiOutlineMail } from "react-icons/ai";
-import { MdOutlineNewspaper, MdBusiness, MdOutlineMonitorHeart } from "react-icons/md";
+import { MdOutlineNewspaper, MdBusiness, MdOutlineMonitorHeart, MdOutlinePrivacyTip } from "react-icons/md";
 import { RiAliensFill, RiRobotLine } from "react-icons/ri";
 import { IoMdRocket } from "react-icons/io";
 import { BiCube } from "react-icons/bi";
@@ -208,15 +208,15 @@ const ExternalLinksMenu = ({ links }: { links: ExternalLink[] }) => (
           key={link.label}
           as="a"
           href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...(link.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           bg="black"
           color="whiteAlpha.800"
           minH="44px"
           _hover={{ bg: "whiteAlpha.100", color: GREEN }}
           icon={<Box as={link.icon} fontSize={20} />}
         >
-          {link.label} ↗
+          {link.label}
+          {link.url.startsWith("http") ? " ↗" : ""}
         </MenuItem>
       ))}
     </MenuList>
@@ -275,6 +275,7 @@ const Nav = () => {
     { label: "Status dos serviços", url: "https://status.brunokobi.tech/", icon: MdOutlineMonitorHeart },
     { label: intl.formatMessage({ id: "linkedin" }), url: "https://www.linkedin.com/in/brunokobi/", icon: AiOutlineLinkedin },
     { label: intl.formatMessage({ id: "github" }), url: "https://github.com/brunokobi", icon: AiOutlineGithub },
+    { label: "Privacidade", url: "/privacidade", icon: MdOutlinePrivacyTip },
   ];
 
   const handleLanguageChange = (langId: string) => {
