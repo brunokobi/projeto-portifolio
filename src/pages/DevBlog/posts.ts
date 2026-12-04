@@ -22,6 +22,172 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "seo-react-spa-sem-ssr",
+    title: "SEO num portfólio em React sem servidor: HTML por rota no build, sitemap automático e IndexNow",
+    date: "2026-12-04",
+    tags: ["SEO", "React", "Vite", "Netlify", "Search Console", "Front-end"],
+    excerpt:
+      "Meu portfólio é uma SPA em React: para o Google, todas as páginas eram a mesma div vazia, com o mesmo título, num endereço duplicado e às vezes em inglês. Como resolvi sem migrar para Next.js nem ligar um servidor: HTML de cada rota gerado no build, prévias de link, um endereço oficial, sitemap e IndexNow automáticos.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "Este portfólio é uma SPA em React com Vite, hospedada na Netlify. Para quem visita, ele tem várias páginas: sobre, projetos, currículo, blog, o JARVIS. Para um robô de busca, até a metade de novembro, ele tinha uma só: um HTML quase vazio, com o mesmo título em todas as rotas e uma `div` esperando o JavaScript montar a tela. Este post conta como mudei isso sem trocar de framework e sem colocar um servidor no caminho.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "Um plugin do Vite roda **depois do bundle** e gera um HTML por rota e por post, com título, descrição, endereço canônico, Open Graph, JSON-LD e **o texto da página** dentro do `#root`.",
+          "O `_redirects` da Netlify serve esse HTML em cada rota com status 200; quando o React carrega, ele assume a página normalmente.",
+          "**Um endereço só**: o `brunokobi.netlify.app` responde com 301 para `brunokobi.tech`, e toda página declara o seu canônico.",
+          "Robôs de busca não passam pela troca automática de idioma por IP, que fazia o Google indexar o site em inglês.",
+          "Sitemap gerado no build e **IndexNow** avisado a cada deploy de produção.",
+          "Páginas que só agregam conteúdo de terceiros ficam fora do índice com `noindex`.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. O que o robô via" },
+      {
+        type: "paragraph",
+        text:
+          "Uma SPA entrega o mesmo `index.html` para qualquer endereço. O conteúdo de verdade só aparece depois que o JavaScript baixa, roda e monta a tela. O Google até executa JavaScript, mas em uma segunda fila, com atraso, e nem todo robô faz isso: as prévias de link do WhatsApp, do LinkedIn e do Telegram não executam nada. Era isto que chegava a eles em qualquer rota:",
+      },
+      {
+        type: "code",
+        language: "html",
+        code:
+          "<meta name=\"description\" content=\"Personal website of Bruno Kobi Valadares de Amorim\" />\n<title>Bruno Kobi Valadares de Amorim</title>\n...\n<div id=\"root\"></div>",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Somavam-se a isso três problemas menores. O site respondia em dois endereços (o `.netlify.app` e o domínio próprio), o que divide a relevância entre duas cópias. O título e a descrição eram iguais em todas as páginas, e a descrição ainda estava em inglês. E o site escolhia o idioma pelo país de quem acessa: como o robô do Google acessa de servidores nos Estados Unidos, o que ele indexava era a versão em inglês.",
+      },
+      { type: "heading", level: 2, text: "2. HTML de cada rota, gerado no build" },
+      {
+        type: "paragraph",
+        text:
+          "A solução clássica seria SSR (Next.js, Remix) ou pré-renderizar com um navegador headless. As duas me pareceram pesadas demais para o problema: a primeira obriga a reescrever o app, e a segunda depende de um Chromium no build, que neste projeto nem consegue desenhar o globo 3D do ArcGIS. Optei por algo mais simples: um plugin do Vite que roda no fim do build e escreve, para cada rota, uma cópia do `index.html` com o cabeçalho e o conteúdo daquela página.",
+      },
+      {
+        type: "list",
+        items: [
+          "O cabeçalho ganha `<title>`, `description`, `canonical`, as tags de Open Graph e Twitter Card e um bloco de JSON-LD (`Person` na página inicial, `BlogPosting` nos posts).",
+          "O `<div id=\"root\">` deixa de estar vazio: recebe o texto real da página, gerado das **mesmas fontes** que o React usa. Os textos vêm dos arquivos de idioma, o currículo vem do mesmo módulo de dados e os posts do mesmo array que o blog renderiza. Não existe uma segunda versão do conteúdo para manter.",
+          "A página inicial fica no próprio `dist/index.html`; as outras vão para `dist/seo/<rota>.html`.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "O `index.html` de origem tem dois marcadores, `<!--seo:start-->` e `<!--seo:end-->`, e é o trecho entre eles que o build substitui. Se alguém apagar os marcadores, o build falha em vez de publicar páginas sem SEO.",
+      },
+      {
+        type: "code",
+        language: "typescript",
+        code:
+          "export function applySeo(html: string, p: SeoPage): string {\n  if (!SEO_BLOCK.test(html) || !ROOT_DIV.test(html)) throw new Error(\"index.html sem os marcadores de SEO\");\n  return html\n    .replace(SEO_BLOCK, () => `<!--seo:start-->\\n    ${headTags(p)}\\n    <!--seo:end-->`)\n    .replace(ROOT_DIV, () => `<div id=\"root\">${p.body}</div>`);\n}",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Para servir cada arquivo no endereço certo, o mesmo build escreve o `_redirects` da Netlify. A regra com status 200 é uma reescrita: a pessoa continua vendo `/about` na barra de endereço, mas recebe o HTML de `/seo/about.html`. Quando o JavaScript carrega, o React monta o app por cima do conteúdo e tudo funciona como antes, inclusive a navegação sem recarregar.",
+      },
+      {
+        type: "code",
+        language: "text",
+        code:
+          "# Endereço oficial: brunokobi.tech\nhttps://brunokobi.netlify.app/* https://brunokobi.tech/:splat 301!\n\n# Páginas com o HTML de SEO gerado no build\n/about /seo/about.html 200\n/projects /seo/projects.html 200\n/blog/seo-react-spa-sem-ssr /seo/blog/seo-react-spa-sem-ssr.html 200",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Dentro do app, ao trocar de rota, uma função pequena (`applyRouteMeta`) atualiza título, descrição e canônico no navegador, a partir da mesma tabela de metadados que o build usa. Assim a aba do navegador e o histórico mostram o nome certo de cada página.",
+      },
+      { type: "heading", level: 2, text: "3. Prévias de link" },
+      {
+        type: "paragraph",
+        text:
+          "Com o Open Graph no HTML, um link do portfólio colado no WhatsApp ou no LinkedIn passou a mostrar título, resumo e imagem da página certa. Cada post pode ter uma imagem própria de 1200×630 em `public/og/<slug>.jpg`; se ela não existe, o build usa uma imagem padrão. Post novo não precisa de nenhuma configuração extra: ele entra no array de posts e ganha HTML, prévia e lugar no sitemap no próximo deploy.",
+      },
+      { type: "heading", level: 2, text: "4. Um endereço oficial" },
+      {
+        type: "paragraph",
+        text:
+          "Toda página declara `https://brunokobi.tech/...` como canônico, e o domínio antigo da Netlify devolve 301 para o mesmo caminho no domínio novo. A exclamação no fim da regra (`301!`) força o redirecionamento mesmo quando existe um arquivo naquele caminho. Com isso, links antigos continuam funcionando e o Google consolida tudo num só endereço.",
+      },
+      { type: "heading", level: 2, text: "5. O Google estava lendo em inglês" },
+      {
+        type: "paragraph",
+        text:
+          "O site detecta o país de quem visita pelo IP e, na primeira visita, troca o idioma da interface. É ótimo para um recrutador em Portugal ou na Alemanha, e péssimo para SEO: o robô do Google acessa dos Estados Unidos, recebia a interface em inglês e indexava essa versão. A correção foi não aplicar a troca quando quem acessa é um robô de busca ou de prévia de link:",
+      },
+      {
+        type: "code",
+        language: "typescript",
+        code:
+          "const CRAWLER_UA =\n  /bot|crawl|spider|slurp|bingpreview|mediapartners|facebookexternalhit|linkedinapp|whatsapp|telegram|discord|embedly|lighthouse|headlesschrome/i;\n\nexport function isCrawler(userAgent = navigator.userAgent): boolean {\n  return CRAWLER_UA.test(userAgent);\n}",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Como o HTML gerado no build já vem em português, o robô que não executa JavaScript também lê o idioma certo. A mesma função depois serviu para outra coisa: o portfólio me avisa no Telegram a cada visita, e os robôs de busca estavam gerando boa parte dessas mensagens.",
+      },
+      { type: "heading", level: 2, text: "6. Sitemap e IndexNow automáticos" },
+      {
+        type: "list",
+        items: [
+          "O `sitemap.xml` sai do mesmo build, com a data do post mais recente no blog e a de cada post na página dele. O `robots.txt` aponta para ele e bloqueia a pasta `/seo/`, para o robô não indexar os arquivos pelo caminho interno.",
+          "A cada deploy de produção, uma função da Netlify (`deploy-succeeded`) lê o sitemap publicado e envia as URLs ao **IndexNow**, o protocolo que Bing, Yandex, Seznam e Naver usam para descobrir páginas novas na hora. A chave do IndexNow é pública por definição e fica num `.txt` na raiz do site.",
+          "O Google não usa IndexNow. Para ele, o caminho continua sendo o sitemap no Search Console.",
+        ],
+      },
+      { type: "heading", level: 2, text: "7. O que o Search Console apontou depois" },
+      {
+        type: "paragraph",
+        text:
+          "Com as páginas indexadas, o Search Console passou a reclamar de coisas que antes nem apareciam. Dois exemplos:",
+      },
+      {
+        type: "list",
+        items: [
+          "**\"Nenhum URL de miniatura enviado\"** nos vídeos: o fundo animado e a tela de carregamento são vídeos decorativos, sem imagem de capa. Bastou um `poster` com um quadro do próprio vídeo, em WebP, que ainda melhora a primeira pintura da tela.",
+          "**Página que só agrega conteúdo de terceiros**: a página de notícias reúne 54 feeds RSS. Ela é útil para quem visita, mas o conteúdo não é meu. Ela ganhou `noindex` (na meta do HTML, no cabeçalho `X-Robots-Tag` e na navegação dentro do app) e saiu do sitemap.",
+        ],
+      },
+      { type: "heading", level: 2, text: "8. Resultado" },
+      {
+        type: "paragraph",
+        text:
+          "A propriedade do Search Console é o domínio inteiro, então os números abaixo incluem os subdomínios, principalmente o painel de empresas da Grande Vitória, que tem de longe a maior quantidade de páginas. Não dá para atribuir tudo ao portfólio, mas a curva mostra a mudança de comportamento do Google com o domínio:",
+      },
+      {
+        type: "list",
+        items: [
+          "Páginas indexadas: de **907** para **10.158** na atualização de 23/11.",
+          "Impressões na busca: de 0 a 5 por dia até 22/11 para **587 a 1.885 por dia** entre 24 e 26/11.",
+          "O sitemap do portfólio é lido e processado sem erros, com 14 páginas indexáveis.",
+        ],
+      },
+      { type: "heading", level: 2, text: "9. Limites desta abordagem" },
+      {
+        type: "list",
+        items: [
+          "**Não é SSR.** O HTML é gerado no build, então ele só tem o que existe no build. Conteúdo que muda a cada minuto (as notícias, o clima, o globo) continua sendo montado no navegador.",
+          "**Dados externos entram no deploy.** Os números do dataset que aparecem nos textos são lidos da API no build; se a API falhar, o build usa os últimos valores guardados no código em vez de quebrar.",
+          "**SEO técnico não substitui conteúdo.** Ele faz o Google ler o que existe. Se o site tem pouco texto próprio, o Google vai indexar pouco texto próprio.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "Foram umas 500 linhas de TypeScript num módulo próprio (`src/seo/`), com testes, e nenhuma mudança na forma como o app funciona para quem visita. Para um site que é quase todo estático e escrito pela mesma pessoa que faz o deploy, gerar o HTML de cada rota no build resolveu o essencial do SEO sem trazer a complexidade de um servidor. Se um dia o site precisar de conteúdo que muda a cada pedido, aí sim vale pensar em SSR.",
+      },
+    ],
+  },
+  {
     slug: "status-uptime-kuma",
     title: "status.brunokobi.tech: o painel do meu ambiente de desenvolvimento, com 2 VPS e 33 monitores",
     date: "2026-11-29",
