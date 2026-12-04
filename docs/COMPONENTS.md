@@ -92,6 +92,9 @@ type Block =
 
 A lista do blog segue a ordem do array `posts`, então post novo entra na posição certa pela data (mais novo primeiro).
 
+### LatestPosts (`src/components/LatestPosts/`)
+**Responsabilidade:** no fim de `/about`, lista os posts mais recentes (padrão 5, por data, via `latestPosts` de `src/pages/DevBlog/blogIntro.ts`) com link para cada um e para `/blog`. Título traduzido pela chave `latestPosts` nos 9 idiomas.
+
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|

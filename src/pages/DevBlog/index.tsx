@@ -8,6 +8,7 @@ import { track } from "../../utils/track";
 import { posts } from "./posts";
 import { formatPostDate } from "./formatPostDate";
 import PostRenderer from "./PostRenderer";
+import { BLOG_INTRO, BLOG_TAGLINE } from "./blogIntro";
 import { applyRouteMeta, postTitle } from "../../seo/routeMeta";
 
 const GREEN = "#42c920";
@@ -102,8 +103,11 @@ const DevBlog = () => {
                 >
                   Blog Dev
                 </Heading>
-                <Text fontSize="sm" color="whiteAlpha.700" mb={10} textAlign="center">
-                  Bastidores técnicos — o que eu construí, o que quebrou e como resolvi.
+                <Text fontSize="sm" color="whiteAlpha.700" mb={3} textAlign="center">
+                  {BLOG_TAGLINE}
+                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800" mb={10} textAlign="center" maxW="640px" mx="auto">
+                  {BLOG_INTRO}
                 </Text>
 
                 <Stack spacing={5}>

@@ -1,5 +1,6 @@
 import type { Block, Post } from "../pages/DevBlog/posts";
 import { PRIVACIDADE, PRIVACIDADE_ATUALIZADA } from "../data/privacidade";
+import { BLOG_INTRO, BLOG_TAGLINE, latestPosts } from "../pages/DevBlog/blogIntro";
 import { EXPERIENCE_ORDER } from "../utils/jarvisProfile";
 import { ROBOTS_INDEX, ROBOTS_NOINDEX, ROUTE_META, SITE_URL, canonicalUrl, postTitle } from "./routeMeta";
 
@@ -209,6 +210,10 @@ export function buildSeoPages({ messages, curriculo, posts, ogImageFor }: SeoInp
           ),
           "<h2>Formação</h2>",
           `<ul>${curriculo.formacao.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`,
+          "<h2>Últimos posts do blog</h2>",
+          `<ul>${latestPosts(posts, 5)
+            .map((p) => `<li><a href="/blog/${p.slug}">${escapeHtml(p.title)}</a></li>`)
+            .join("")}</ul>`,
         ].join("\n")
       ),
       changefreq: "monthly",
@@ -281,12 +286,14 @@ export function buildSeoPages({ messages, curriculo, posts, ogImageFor }: SeoInp
       ],
       body: page(
         "Blog Dev",
-        posts
-          .map(
+        [
+          `<p>${escapeHtml(BLOG_TAGLINE)}</p>`,
+          `<p>${escapeHtml(BLOG_INTRO)}</p>`,
+          ...posts.map(
             (p) =>
               `<article><h2><a href="/blog/${p.slug}">${escapeHtml(p.title)}</a></h2><p><time datetime="${p.date}">${p.date}</time></p><p>${escapeHtml(p.excerpt)}</p></article>`
-          )
-          .join("\n")
+          ),
+        ].join("\n")
       ),
       lastmod: latestPost,
       changefreq: "weekly",

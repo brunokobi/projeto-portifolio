@@ -73,6 +73,22 @@ describe("seoPages", () => {
     expect(xml).not.toContain("netlify.app");
   });
 
+  it("deixa /chat e /map fora do índice e do sitemap", () => {
+    const xml = buildSitemap(pages);
+    for (const path of ["/chat", "/map"]) {
+      expect(pages.find((p) => p.path === path)!.noindex).toBe(true);
+      expect(xml).not.toContain(`https://brunokobi.tech${path}<`);
+    }
+  });
+
+  it("/about linka os 5 posts mais recentes e /blog abre com a introdução", () => {
+    const about = pages.find((p) => p.path === "/about")!.body;
+    const newest = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    for (const post of newest) expect(about).toContain(`href="/blog/${post.slug}"`);
+    expect(about.match(/href="\/blog\//g)).toHaveLength(5);
+    expect(pages.find((p) => p.path === "/blog")!.body).toContain("Aqui eu conto como foram feitos os projetos");
+  });
+
   it("deixa /news fora do índice: meta robots noindex e fora do sitemap", () => {
     const html =
       '<html><head><meta name="robots" content="index, follow, max-image-preview:large" />' +

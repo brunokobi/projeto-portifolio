@@ -30,6 +30,7 @@ import CertificateCarousel from "./CertificateCarousel"; // Carrossel de certifi
 
 import { useObserver } from "./observers"; // Hook personalizado para observação de elementos no viewport
 import AnimatedStars from "../../components/AnimatedStars"; // Efeito de estrelas animadas
+import LatestPosts from "../../components/LatestPosts";
 import { useIntl } from "react-intl"; // Biblioteca para internacionalização
 
 const About = () => {
@@ -389,6 +390,7 @@ const About = () => {
           </Box>
 
           <CertificateCarousel />
+          <LatestPosts />
           <Box
             as={motion.div}
             whileHover={{ scale: 1.5 }}

@@ -46,10 +46,12 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     title: "JARVIS — assistente virtual com voz | Bruno Kobi",
     description:
       "Converse com o JARVIS, o assistente do portfólio: responde sobre a carreira e os projetos de Bruno Kobi por texto ou voz, com Whisper e Piper rodando numa VPS própria.",
+    noindex: true,
   },
   "/map": {
     title: "Mapa 3D com ArcGIS | Bruno Kobi",
     description: "Mapa 3D interativo feito com o ArcGIS Maps SDK, com terreno, nuvens e fotos próprias nos marcadores.",
+    noindex: true,
   },
   "/privacidade": {
     title: "Política de privacidade | Bruno Kobi",
