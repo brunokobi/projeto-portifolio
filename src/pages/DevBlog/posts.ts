@@ -22,6 +22,255 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "loterias-ia-machine-learning",
+    title: "Loterias IA: dá para prever a Mega-Sena com Machine Learning?",
+    date: "2026-12-04",
+    tags: ["Machine Learning", "Python", "scikit-learn", "Estatística", "Netlify", "TypeScript"],
+    excerpt:
+      "Treinei um Gradient Boosting com 30 anos de sorteios da Mega-Sena e comparei com regras que não aprendem nada. O modelo empata com o chute. Na Loteca, odds e Elo acertam mais que o acaso, mas a aposta continua não compensando.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "Todo mundo já ouviu alguém dizer que tem um \"sistema\" para a Mega-Sena: números atrasados, números quentes, jogos equilibrados. Eu quis testar isso do jeito certo. Peguei o histórico completo de sorteios, treinei um modelo de Machine Learning e comparei com regras que não aprendem nada. Depois fiz a mesma pergunta para a Loteca, que é futebol e não sorteio. O projeto virou o **Loterias IA**, publicado em [loteriabruno.netlify.app](https://loteriabruno.netlify.app), com o código em [github.com/brunokobi/Loteria_Mega](https://github.com/brunokobi/Loteria_Mega). Spoiler: na Mega-Sena o modelo empata com o chute. Na Loteca ele acerta mais que o acaso, mas isso não deixa a aposta lucrativa.",
+      },
+      {
+        type: "image",
+        src: "/blog/loterias-ia/mega-sena-hero.webp",
+        alt: "Página inicial do Loterias IA com o título Mega-Sena IA, a data do próximo sorteio e o total de sorteios analisados",
+        caption: "A página da Mega-Sena: próximo sorteio, total de sorteios e data do último build.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "Dados: **3.087 sorteios** da Mega-Sena, de 11/03/1996 a 17/11/2026, e **1.283 concursos** da Loteca (17.952 jogos) desde 2002.",
+          "Mega-Sena: um **Gradient Boosting** com 5 features por número teve AUC de **0,50** e log loss **pior** que a regra \"todo número tem 10% de chance\".",
+          "Em 300 concursos simulados, as 10 combinações do modelo acertaram **0,601** número por jogo. Jogos aleatórios acertaram 0,610. A teoria diz 0,600.",
+          "Loteca: odds da Pinnacle e um rating Elo acertam **7,02** de 14 jogos por concurso, contra **4,67** no chute. Acertar mais não paga a aposta.",
+          "Site estático na Netlify: Python roda no build, front em TypeScript, e o navegador do visitante consulta a Caixa quando o build não consegue.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. A pergunta e os dados" },
+      {
+        type: "paragraph",
+        text:
+          "A pergunta é simples: o histórico de sorteios carrega alguma informação sobre o próximo? Se carregar, um modelo treinado com o passado deveria prever melhor que o acaso em sorteios que ele nunca viu.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O dataset é `lottery-br-mega-sena.csv`, com todos os sorteios desde o concurso 1, em 11/03/1996. A base original veio do Kaggle até o concurso 2806 e o resto é completado pela API pública de resultados da Caixa. Na versão do repositório são 3.087 sorteios, até 17/11/2026. Cada linha tem a data e as 6 dezenas.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Comecei em 25/12/2025 com um script de terminal, o `mega3.py`. Em maio de 2026 veio a interface web e, em novembro, os testes, a Loteca e o front em TypeScript. São 24 commits.",
+      },
+      { type: "heading", level: 2, text: "2. O modelo e como eu tentei não me enganar" },
+      {
+        type: "paragraph",
+        text:
+          "Transformei cada sorteio em 60 linhas, uma por número. O alvo é 1 se o número saiu e 0 se não saiu, então a taxa base é 6/60 = 10%. Para cada número, em cada sorteio, calculei 5 features usando **só os sorteios anteriores**:",
+      },
+      {
+        type: "list",
+        items: [
+          "`atraso`: sorteios desde a última vez que o número saiu.",
+          "`freq_relativa`: frequência acumulada até o sorteio anterior.",
+          "`freq_recente`: aparições nos últimos 20 sorteios.",
+          "`paridade` e `decada`: fixas para cada número, na prática dão ao modelo a identidade dele.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "São as coisas que um apostador olha: atrasados, quentes e frios. O modelo é um Gradient Boosting do scikit-learn:",
+      },
+      {
+        type: "code",
+        language: "python",
+        code: "def make_model(n_estimators=100):\n    return GradientBoostingClassifier(\n        n_estimators=n_estimators, learning_rate=0.1, max_depth=3, random_state=42\n    )",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O mais importante não é o modelo, é a comparação. Ele concorre com dois baselines que não aprendem nada: uma **constante** (0,1 para todo número) e a **frequência histórica** do número até o sorteio anterior. As métricas são AUC, log loss e Brier. AUC 0,5 significa nenhum poder preditivo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A validação é temporal, nunca aleatória. No holdout, treino nos primeiros 80% dos sorteios e testo nos 20% finais. No walk-forward, a partir da metade do histórico, cada um dos 5 folds treina com todo o passado e testa no bloco seguinte. Tem teste automatizado garantindo que nenhuma feature olha o futuro.",
+      },
+      { type: "heading", level: 2, text: "3. O resultado: o modelo empata com o chute" },
+      {
+        type: "paragraph",
+        text:
+          "Rodei o `mega3.py` sobre o CSV do repositório (3.087 sorteios). No holdout, com 2.469 sorteios de treino e 618 de teste:",
+      },
+      {
+        type: "list",
+        items: [
+          "Modelo: AUC **0,5037**, log loss **0,3314**, Brier 0,0908.",
+          "Constante (10%): AUC 0,5000, log loss 0,3251, Brier 0,0900.",
+          "Frequência histórica: AUC 0,5095, log loss 0,3250, Brier 0,0900.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "No walk-forward o quadro é o mesmo: AUC média de **0,5013 ± 0,0094** para o modelo e log loss de 0,3275, contra 0,3251 da constante. O modelo não supera nem a regra mais burra possível. O log loss pior mostra que ele aprendeu ruído: dá probabilidades um pouco diferentes de 10% e erra por isso.",
+      },
+      {
+        type: "image",
+        src: "/blog/loterias-ia/mega-sena-validacao.webp",
+        alt: "Seção Transparência do modelo com AUC de 0,4998, importância das features e tabelas de holdout e walk-forward",
+        caption: "A seção de validação no site. Os números são do build de 23/11/2026, com 3.089 sorteios, por isso diferem um pouco dos do texto.",
+      },
+      { type: "heading", level: 3, text: "Teste na véspera, 300 vezes" },
+      {
+        type: "paragraph",
+        text:
+          "Também simulei o uso real. Para cada um dos últimos 300 concursos (2788 a 3087), o modelo foi treinado só com os sorteios anteriores (retreinado a cada 50) e gerou as 10 combinações que o site teria mostrado na véspera. Comparei com 10 jogos aleatórios por concurso e com a teoria:",
+      },
+      {
+        type: "list",
+        items: [
+          "Média de acertos por jogo: **0,601** no modelo, **0,610** no aleatório, **0,600** na teoria.",
+          "Concursos com terno ou melhor: 33 no modelo, 30 no aleatório, 29,6 esperados.",
+          "Quadras: 3 no modelo, 0 no aleatório, 1,29 esperadas. Em 3.000 jogos, é ruído. Quinas e senas: zero para todos.",
+        ],
+      },
+      { type: "heading", level: 3, text: "Um achado curioso" },
+      {
+        type: "paragraph",
+        text:
+          "Rodei um teste a mais. O número que mais saiu foi o 10 (363 vezes) e o que menos saiu foi o 26 (250), contra 308,7 esperados. Simulei 10 mil históricos com o mesmo número de sorteios e só 0,33% tiveram uma diferença entre o mais e o menos sorteado tão grande. Ou seja, o histórico é menos uniforme do que eu esperava.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Só que isso não ajuda a prever. Dividi o histórico em duas metades e a correlação entre as frequências de cada número nas duas é **0,07** (p = 0,62). Os 10 mais sorteados da primeira metade saíram em média 152,2 vezes na segunda, abaixo da média geral de 154,4. Quem apostasse nos \"quentes\" da primeira metade teria se dado pior.",
+      },
+      { type: "heading", level: 2, text: "4. As estratégias de apostador" },
+      {
+        type: "paragraph",
+        text:
+          "Testei também regras populares nos últimos 500 sorteios, cada uma escolhendo 6 números antes de cada sorteio: aleatória, quentes (os 6 mais sorteados até ali), frias (os 6 menos sorteados) e balanceada (soma entre 110 e 230, 2 a 4 pares, no máximo 1 par consecutivo e pelo menos 3 décadas).",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A referência é a distribuição hipergeométrica: um jogo de 6 números acerta em média 6 × 6 / 60 = **0,6** número. Na minha última execução, as médias foram 0,588 (aleatória), 0,602 (quentes), 0,548 (frias) e 0,614 (balanceada). O valor teórico ficou dentro do intervalo de confiança de 95% das quatro. Com quatro estratégias, a diferença entre elas é o tamanho que o acaso produz.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Para dar escala: são 50.063.860 combinações possíveis de 6 números entre 60. Uma aposta simples tem 1 chance nessas para a sena, qualquer que seja o método usado para escolher os números.",
+      },
+      { type: "heading", level: 2, text: "5. Loteca: aqui dá para acertar mais que o acaso" },
+      {
+        type: "paragraph",
+        text:
+          "A Loteca é diferente: 14 jogos de futebol, e você marca mandante, empate ou visitante. Time forte ganha de time fraco com mais frequência, então existe informação para usar.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Usei 1.283 concursos da API da Caixa (17.952 jogos) e cerca de 100 mil jogos com odds históricas do [football-data.co.uk](https://www.football-data.co.uk). Duas fontes de probabilidade:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Elo**: cada time começa com 1500 pontos e ganha ou perde pontos jogo a jogo, em ordem cronológica. Uma regressão logística transforma a diferença de Elo em probabilidade de 1, X e 2. A busca em grade escolheu K = 20 e vantagem de mando de 30 pontos.",
+          "**Odds da Pinnacle** sem a margem da casa: o inverso das odds, normalizado para somar 1.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Separei os dados com cuidado: os 100 primeiros concursos só aquecem o Elo, os concursos 101 a 641 servem para ajustar os parâmetros e os concursos 642 a 1283 ficam para o teste, sem escolher nada com eles. Resultado em aposta simples:",
+      },
+      {
+        type: "list",
+        items: [
+          "Odds quando o jogo tem, senão Elo: **7,02** acertos por concurso.",
+          "Só Elo: 6,87 (49,0% por jogo).",
+          "Sempre o mandante: 6,44 (46,0%).",
+          "Chute aleatório: 4,67 (33,4%).",
+        ],
+      },
+      {
+        type: "image",
+        src: "/blog/loterias-ia/loteca-teste.webp",
+        alt: "Tabela do site comparando acertos por concurso das estratégias de odds, Elo, mandante e chute na Loteca",
+        caption: "O teste da Loteca no site. O chute aleatório muda um pouco a cada build.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Nos cerca de 4 mil jogos de teste com odds históricas, as odds acertaram 52,8% contra 50,1% do Elo, e combinar os dois não melhorou. As odds já embutem o que o Elo sabe, mais lesões e escalações. Por isso o Elo é só reserva.",
+      },
+      { type: "heading", level: 2, text: "6. O site e como ele se atualiza" },
+      {
+        type: "paragraph",
+        text:
+          "O site é estático na Netlify. O comando de build compila o TypeScript com esbuild, instala as dependências Python, baixa os sorteios novos e gera os JSON que as páginas leem:",
+      },
+      {
+        type: "code",
+        language: "toml",
+        code: "[build]\n  command = \"npm run build && pip install -r requirements.txt && python update_dataset.py && python generate_results.py && python generate_loteca.py\"\n  publish = \".\"",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O build leva de 2 a 3 minutos. O botão \"Atualizar análise\" chama uma Netlify Function que dispara um novo build pelo build hook.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O maior problema foi a Caixa. A API dela responde **HTTP 403** para servidores fora do Brasil, e o build da Netlify roda fora. Resolvi em três camadas:",
+      },
+      {
+        type: "list",
+        items: [
+          "Na Mega-Sena, o build usa como reserva um espelho comunitário da API e valida cada concurso (6 dezenas únicas entre 1 e 60, número esperado). Se tudo falhar, mantém o CSV atual e o build segue.",
+          "O navegador do visitante consulta a Caixa direto, porque a API permite CORS e o visitante está no Brasil. É assim que a página mostra a data certa do próximo sorteio e confere a previsão pendente sem esperar outro build.",
+          "Na Loteca não existe espelho, então o histórico só avança quando eu rodo um script numa máquina no Brasil, que atualiza, registra as previsões, faz commit e push.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Como o build da Netlify não guarda arquivos, cada build baixa o `predicoes.json` do deploy anterior, acrescenta as top 10 do próximo concurso, confere as antigas e publica de novo. A primeira previsão de cada concurso é a que vale.",
+      },
+      { type: "heading", level: 2, text: "Limites" },
+      {
+        type: "list",
+        items: [
+          "Testei um modelo com 5 features. Outro algoritmo não muda o teto: se os sorteios são independentes, nada sobre o histórico passa do acaso.",
+          "A falta de uniformidade nas frequências é real nos dados, mas não se repete entre as duas metades do histórico. Não sei a causa e não tirei conclusão dela.",
+          "O registro das previsões feitas de verdade, daqui para frente, começou em novembro de 2026. Ainda são poucos concursos conferidos.",
+          "Na Loteca, o teste das odds cobre principalmente ligas europeias e a Série A: estaduais e Série B não têm odds históricas grátis.",
+          "O histórico da Loteca só avança quando eu rodo a atualização no Brasil.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "A resposta para a pergunta do título é não. Com 30 anos de sorteios, um modelo de Machine Learning validado com cuidado não prevê a Mega-Sena melhor que uma constante. As estratégias de apostador ficam todas em volta de 0,6 acerto por jogo, que é o que a matemática manda. Na Loteca existe sinal, e odds mais Elo acertam cerca de 2,4 jogos a mais por concurso que o chute. Mesmo assim a aposta continua com retorno esperado negativo: a Caixa retém parte da arrecadação e o prêmio é dividido entre os ganhadores.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O projeto me deu prática em validação temporal, em comparar com baselines antes de comemorar e em montar um pipeline que se vira quando a fonte bloqueia o servidor. Se você joga, trate como entretenimento, com um valor que pode perder sem fazer falta. Nenhuma ferramenta, esta incluída, muda as chances a seu favor.",
+      },
+    ],
+  },
+  {
     slug: "hin-empresas-grafos-heterogeneos",
     title: "HIN Empresas: grafos heterogêneos, GNN e por que o modelo mais sofisticado perdeu",
     date: "2026-12-04",

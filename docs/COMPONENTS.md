@@ -95,6 +95,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `loterias-ia-machine-learning` | 04/12/2026 | Loterias IA: Mega-Sena e Loteca com Machine Learning, validação contra o acaso e resultado honesto (prints do site em `public/blog/loterias-ia/`) |
 | `hin-empresas-grafos-heterogeneos` | 04/12/2026 | HIN Empresas: grafo heterogêneo da rede de sócios, GNN (HGT) contra XGBoost e GraphSAGE, preprint no Zenodo e revisão posterior (figuras em `public/blog/hin-empresas/`) |
 | `bpf-check-auditorias-sanitarias` | 04/12/2026 | BPF Check: app de auditoria sanitária offline, TCC da Rafaela no Ifes (imagens em `public/blog/bpf-check/`) |
 | `frota-onibus-tempo-real` | 04/12/2026 | Ônibus do Rio em tempo real: proxy em Netlify Function, payload compacto, animação e MapLibre × Mapbox (imagens em `public/blog/frota-tempo-real/`) |
