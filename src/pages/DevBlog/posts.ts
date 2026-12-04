@@ -22,6 +22,160 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "rafanutri-plataforma-nutricionista",
+    title: "Rafanutri: uma plataforma para nutricionistas, do consultório à cozinha industrial",
+    date: "2026-12-04",
+    tags: ["Next.js", "Directus", "PostgreSQL", "Saúde", "Produto", "Full-stack"],
+    excerpt:
+      "Como foi construir a Rafanutri, a plataforma criada pela nutricionista Rafaela Soares Souza Kobi: consultório, app do paciente, UAN, saúde pública e IA num só lugar, com Next.js, Directus e Postgres numa VPS própria, isolamento entre consultórios e centenas de testes automatizados.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "A [Rafanutri](https://rafanutri.brunokobi.tech/) é uma plataforma de trabalho para nutricionistas, criada pela nutricionista **Rafaela Soares Souza Kobi**, que tem pós-graduação na área. A ideia, as regras do dia a dia do consultório e da cozinha e o que cada tela precisa mostrar vieram dela; eu fiz o desenvolvimento. Este post conta o que a plataforma faz, como ela foi construída e o que ainda falta.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "**O problema:** o nutricionista usa uma ferramenta para calcular a dieta, outra para a agenda, o WhatsApp para falar com o paciente e uma planilha para o financeiro. A Rafanutri junta tudo isso num lugar só.",
+          "**O que tem:** consultório clínico e esportivo, materno-infantil, saúde pública, UAN (cozinhas industriais, hospitais e escolas) com gestão de qualidade, gestão do consultório, assistente de IA e uma área para o paciente acompanhar o plano no celular.",
+          "**Stack:** Next.js 16 e React 19 no front, Directus 12 sobre Postgres 16 no back, tudo na minha VPS da Oracle Cloud (ARM64) com Coolify.",
+          "**Números:** 305 commits entre 09/11 e 29/11/2026, 91 migrações de banco e 761 testes unitários, além de testes do banco e de ponta a ponta.",
+          "**Dá para testar sem cadastro:** há demonstrações ao vivo do [consultório](https://rafanutri.brunokobi.tech/demo/clinico) e da [UAN](https://rafanutri.brunokobi.tech/demo/uan), com dados fictícios que voltam ao original toda madrugada.",
+        ],
+      },
+      { type: "heading", level: 2, text: "1. De onde veio a ideia" },
+      {
+        type: "paragraph",
+        text:
+          "Quem conhece a rotina de um nutricionista sabe quanto tempo vai embora fora da consulta: montar o plano alimentar, refazer cálculos, mandar PDF, lembrar paciente de consulta, cobrar. Na nutrição de produção (restaurantes, hospitais, escolas), o problema é outro: checklists de Boas Práticas em papel, temperatura anotada à mão, ficha técnica numa planilha e documentação montada às pressas quando a fiscalização aparece.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A Rafaela trouxe as duas realidades. O objetivo que ficou escrito no produto foi reduzir o tempo de montar um plano alimentar para menos de 10 minutos e trocar papel e planilha da cozinha por registros digitais prontos para a fiscalização (RDC 216/2004).",
+      },
+      { type: "heading", level: 2, text: "2. O que a plataforma faz" },
+      { type: "heading", level: 3, text: "Consultório" },
+      {
+        type: "paragraph",
+        text:
+          "Pacientes, agenda, anamnese respondida pelo próprio paciente por link, avaliações antropométricas, plano alimentar com cálculo em tempo real e substituições, PDF com a marca do consultório, prontuário com evoluções assinadas, exames com valores de referência e recordatório alimentar. A base de alimentos tem cerca de 17.000 itens de quatro fontes: TACO (597), IBGE POF 2008-2009 (1.923), Open Food Facts (8.406) e USDA SR Legacy (6.132).",
+      },
+      {
+        type: "image",
+        src: "/blog/rafanutri/clinico-ficha.webp",
+        alt: "Ficha de uma paciente fictícia na Rafanutri com alergias em destaque, cartões de consultas, peso, plano alimentar e gráfico de evolução do peso",
+        caption: "Ficha da paciente na demonstração do consultório: alergias no topo, resumo e evolução do peso. Dados fictícios.",
+      },
+      { type: "heading", level: 3, text: "Área do paciente" },
+      {
+        type: "paragraph",
+        text:
+          "O paciente vê o plano no celular, com as refeições do dia, receitas, recomendações e PDFs. Também registra peso, água e refeições do diário alimentar com foto, e conversa com o nutricionista por mensagens. Os lembretes saem pelo Telegram. Em caso de transtorno alimentar, o app esconde peso e IMC e a plataforma nunca sugere plano de emagrecimento.",
+      },
+      {
+        type: "image",
+        src: "/blog/rafanutri/app-plano.webp",
+        alt: "Tela do app do paciente com o plano alimentar de demonstração: energia, proteínas, carboidratos e gorduras do dia e o café da manhã",
+        caption: "Plano alimentar no celular do paciente, na demonstração. Dados fictícios.",
+      },
+      { type: "heading", level: 3, text: "UAN e Qualidade" },
+      {
+        type: "paragraph",
+        text:
+          "É o módulo mais extenso. Tem checklists de Boas Práticas no celular (com foto e assinatura), temperaturas com alerta, não conformidades, fichas técnicas com custo e nutrientes, cardápio cíclico que se preenche sozinho seguindo as regras do contrato, compras, estoque por lote, APPCC, rótulo nutricional da IN 75/2020 e dietas hospitalares por leito. Cada pessoa entra na tela do seu papel: o cozinheiro vê o seu turno, a responsável técnica vê o painel da unidade.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Algumas regras saíram direto das normas da profissão. O painel confere se a unidade tem o número mínimo de nutricionistas pela Resolução CFN 600/2018, e o cardápio escolar é conferido pela Resolução CD/FNDE nº 6/2020 do PNAE, incluindo o mínimo de 45% de compras da agricultura familiar.",
+      },
+      {
+        type: "image",
+        src: "/blog/rafanutri/uan-painel.webp",
+        alt: "Painel de uma cozinha hospitalar de demonstração com atalhos por área, checklists do dia, equipamentos, quadro de nutricionistas pela Resolução CFN 600/2018 e um alerta de temperatura",
+        caption: "Painel da unidade na demonstração da UAN: o quadro de nutricionistas é conferido pela Resolução CFN 600/2018. Dados fictícios.",
+      },
+      { type: "heading", level: 3, text: "Saúde pública, gestão e IA" },
+      {
+        type: "list",
+        items: [
+          "**Saúde pública:** triagens NRS-2002, MUST e ASG, grupos educativos e exportação dos marcadores de consumo alimentar para o e-SUS APS, no formato binário que o sistema do SUS importa.",
+          "**Gestão do consultório:** financeiro, recibos, pacotes, CRM, avaliação privada depois da consulta e uma página pública com agendamento on-line.",
+          "**Assistente de IA:** ideias de receitas, resumo da anamnese e sugestão de cardápio, sempre revisados pelo profissional.",
+        ],
+      },
+      { type: "heading", level: 2, text: "3. Como foi construída" },
+      {
+        type: "paragraph",
+        text:
+          "O front é um app Next.js 16 com React 19, TypeScript estrito, Tailwind CSS 4 e shadcn/ui. O back é o Directus 12 sobre Postgres 16: ele entrega login, permissões, API e arquivos prontos, e as regras de negócio ficam em extensões próprias. Escolher o Directus foi o que permitiu entregar tanta coisa em pouco tempo, sem escrever a parte repetitiva de um back-end do zero.",
+      },
+      {
+        type: "code",
+        language: "text",
+        code: " Nutricionista ─▶ Web (Next.js) ─┐                       ┌─▶ Telegram (bot) / e-mail\n                                 ├─▶ Directus + extensão ┤\n Paciente ──────▶ Web /p ────────┘    (Postgres 16)      └─▶ OpenRouter (IA)",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Três decisões foram as mais importantes:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Isolamento entre consultórios em três camadas.** Toda tabela de negócio tem o consultório dono do registro. As permissões do Directus filtram por ele, ganchos conferem a gravação e gatilhos no banco garantem as regras que não podem ser quebradas. Um teste automático tenta ler e gravar dados de outro consultório pela API e fez 99 verificações na última rodada em produção.",
+          "**A IA nunca calcula nutriente.** Os cálculos ficam num pacote separado (`nutrition-core`), com funções puras testadas contra a literatura. A IA só ajuda com texto, e o que vai para ela não leva dado que identifique o paciente nem fica gravado.",
+          "**Avisos sem serviço extra.** A fila de avisos roda dentro da própria extensão do Directus, a cada minuto, e manda pelo Telegram (tudo) e por e-mail (só o importante).",
+        ],
+      },
+      { type: "heading", level: 2, text: "4. Qualidade" },
+      {
+        type: "paragraph",
+        text:
+          "Com muita coisa sendo entregue rápido, os testes foram o que segurou a plataforma de pé. Na contagem de 29/11/2026:",
+      },
+      {
+        type: "list",
+        items: [
+          "514 testes do app web (Vitest e Testing Library) e 94 do pacote de cálculos nutricionais;",
+          "149 testes das regras da extensão do Directus e 80 arquivos de testes em SQL puro sobre as 91 migrações;",
+          "24 specs de ponta a ponta no Playwright, no computador e no celular, incluindo uma consulta completa: paciente, agenda, anamnese pelo link, avaliação, plano, PDF e evolução assinada;",
+          "Lighthouse no celular: acessibilidade 100 e desempenho 84 nas páginas de módulo.",
+        ],
+      },
+      { type: "heading", level: 2, text: "5. Infraestrutura" },
+      {
+        type: "paragraph",
+        text:
+          "Tudo roda na mesma VPS ARM64 da Oracle Cloud que hospeda os meus outros projetos, com o Coolify e o Traefik na frente. O banco tem backup diário na própria máquina (14 dias) e uma cópia no Google Drive (30 dias). A plataforma aparece no meu [painel de status](https://status.brunokobi.tech), então eu sei quando ela cai antes de alguém reclamar.",
+      },
+      { type: "heading", level: 2, text: "6. Limites e próximos passos" },
+      {
+        type: "paragraph",
+        text:
+          "A Rafanutri é um MVP no ar, e tem coisas que ainda não estão como deveriam:",
+      },
+      {
+        type: "list",
+        items: [
+          "A adequação completa à LGPD ficou para depois do MVP. Já valem o isolamento por consultório, a auditoria de quem abre e altera dados clínicos e o aceite registrado dos termos, mas faltam a revisão jurídica dos textos e os dados hospedados no Brasil.",
+          "Não existe ambiente de testes separado: o deploy vai direto para produção, sempre depois do CI passar.",
+          "O teste periódico de restauração do backup ainda não está automatizado.",
+          "Alguns critérios e textos-base estão marcados como \"a validar\" e esperam a revisão de uma responsável técnica, e a triagem MNA depende de licença.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "O que mais aprendi nesse projeto foi a diferença que faz construir junto com quem conhece o trabalho por dentro. As regras da CFN, do PNAE e da RDC 216 não sairiam de uma pesquisa rápida; vieram da experiência da Rafaela na nutrição. Se você é nutricionista ou trabalha numa cozinha, as demonstrações do [consultório](https://rafanutri.brunokobi.tech/demo/clinico) e da [UAN](https://rafanutri.brunokobi.tech/demo/uan) não pedem cadastro.",
+      },
+    ],
+  },
+  {
     slug: "seo-react-spa-sem-ssr",
     title: "SEO num portfólio em React sem servidor: HTML por rota no build, sitemap automático e IndexNow",
     date: "2026-12-04",

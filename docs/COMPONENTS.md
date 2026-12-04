@@ -95,6 +95,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `rafanutri-plataforma-nutricionista` | 04/12/2026 | Rafanutri, plataforma criada pela nutricionista Rafaela Soares Souza Kobi: módulos, arquitetura (Next.js + Directus), isolamento, testes e limites (telas da demonstração em `public/blog/rafanutri/`) |
 | `seo-react-spa-sem-ssr` | 04/12/2026 | SEO da SPA sem SSR: HTML por rota no build, prévias de link, domínio oficial, idioma para robôs, sitemap e IndexNow (OG em `public/og/seo-react-spa-sem-ssr.jpg`) |
 | `status-uptime-kuma` | 29/11/2026 | Painel status.brunokobi.tech: Uptime Kuma, coletor em Python, histórico da VPS, alertas no Telegram/e-mail e custo simulado (prints do painel em `public/blog/status/`) |
 | `jarvis-whisper-piper` | 14/11/2026 | Voz do JARVIS com Whisper e Piper na VPS |
