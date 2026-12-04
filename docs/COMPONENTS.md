@@ -95,6 +95,10 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `hin-empresas-grafos-heterogeneos` | 04/12/2026 | HIN Empresas: grafo heterogêneo da rede de sócios, GNN (HGT) contra XGBoost e GraphSAGE, preprint no Zenodo e revisão posterior (figuras em `public/blog/hin-empresas/`) |
+| `bpf-check-auditorias-sanitarias` | 04/12/2026 | BPF Check: app de auditoria sanitária offline, TCC da Rafaela no Ifes (imagens em `public/blog/bpf-check/`) |
+| `frota-onibus-tempo-real` | 04/12/2026 | Ônibus do Rio em tempo real: proxy em Netlify Function, payload compacto, animação e MapLibre × Mapbox (imagens em `public/blog/frota-tempo-real/`) |
+| `fullstack-invasion-3d` | 04/12/2026 | Fullstack Invasion 3D: portfólio como jogo em React Three Fiber (imagens em `public/blog/fullstack-invasion-3d/`) |
 | `rafanutri-plataforma-nutricionista` | 04/12/2026 | Rafanutri, plataforma criada pela nutricionista Rafaela Soares Souza Kobi: módulos, arquitetura (Next.js + Directus), isolamento, testes e limites (telas da demonstração em `public/blog/rafanutri/`) |
 | `seo-react-spa-sem-ssr` | 04/12/2026 | SEO da SPA sem SSR: HTML por rota no build, prévias de link, domínio oficial, idioma para robôs, sitemap e IndexNow (OG em `public/og/seo-react-spa-sem-ssr.jpg`) |
 | `status-uptime-kuma` | 29/11/2026 | Painel status.brunokobi.tech: Uptime Kuma, coletor em Python, histórico da VPS, alertas no Telegram/e-mail e custo simulado (prints do painel em `public/blog/status/`) |

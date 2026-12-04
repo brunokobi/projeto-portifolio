@@ -22,6 +22,807 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "hin-empresas-grafos-heterogeneos",
+    title: "HIN Empresas: grafos heterogêneos, GNN e por que o modelo mais sofisticado perdeu",
+    date: "2026-12-04",
+    tags: ["Python", "Neo4j", "PyTorch Geometric", "GNN", "Machine Learning", "Dados Abertos"],
+    excerpt:
+      "Montei um grafo com 344 mil empresas da Grande Vitória, sócios, endereços e vínculos políticos para achar risco de sanção com GNN heterogênea. O modelo mais sofisticado perdeu para um XGBoost e uma GNN simples, e o post conta o porquê e o que revisei depois de publicar.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "Em agosto de 2026 eu montei um grafo com as **344.130 empresas da Grande Vitória (ES)**, seus sócios, endereços e vínculos políticos, e treinei redes neurais em grafos para encontrar empresas com risco de sanção administrativa. A aposta era que um modelo que *vê a rede* acharia o que uma planilha não acha. Não achou. Este post conta como o projeto, que chamei de **HIN Empresas**, foi construído, por que o modelo mais sofisticado perdeu para os mais simples e o que eu ainda estou revisando depois de publicar.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "Grafo heterogêneo com 5 tipos de nó (empresa, sócio, endereço, município, vínculo político), montado em **PyTorch Geometric** e espelhado no **Neo4j** para exploração.",
+          "Só **188 de 344.130 empresas (0,055%)** têm sanção confirmada. Isso é ranking de risco, não classificação: a métrica é PR-AUC.",
+          "Comparei três modelos: **XGBoost** tabular, **GNN homogênea** (GraphSAGE) e **HGT** (transformer de grafo heterogêneo), em 30 folds com teste pareado.",
+          "No rótulo principal, o HGT ficou em último em todas as rodadas, inclusive depois de uma busca de hiperparâmetros que melhorou ele em 39%.",
+          "O resultado virou um preprint no [Zenodo](https://doi.org/10.5281/zenodo.21961063). Depois dele, achei vazamento temporal parcial e um p-valor otimista, e documentei os dois.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. A pergunta" },
+      {
+        type: "paragraph",
+        text:
+          "Uma empresa ligada a outra já sancionada, por sócio em comum, mesmo endereço ou vínculo político do sócio, tem mais risco de também estar envolvida em irregularidade? E qual desses tipos de ligação carrega mais sinal? Dado tabular comum (CNAE, porte, capital social) olha cada empresa isolada. Um grafo olha as conexões.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Os dados vêm do meu outro projeto, o dataset de empresas da Grande Vitória, que já cruza Receita Federal, JUCEES, CEIS/CNEP, dívida ativa, IBAMA, TSE e outras fontes por CNPJ. Escrevi sobre ele [neste post](https://brunokobi.tech/blog/grande-vitoria-empresas), e o painel está em [empresas.brunokobi.tech](https://empresas.brunokobi.tech). Base usada: 344.130 empresas, 231.890 vínculos de sócio, 7 municípios.",
+      },
+      { type: "heading", level: 2, text: "2. O rótulo era o problema mais difícil" },
+      {
+        type: "paragraph",
+        text:
+          "O rótulo é \"tem sanção administrativa\". Só 188 empresas têm. Com uma taxa-base de 0,055%, acurácia não diz nada, então tratei como detecção de anomalia: PR-AUC como métrica principal e o **lift**, que é o PR-AUC dividido pela taxa-base. Lift de 50× significa um ranking 50 vezes melhor que sortear.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "E o rótulo é **positivo-incompleto**: as 188 são as empresas que já foram pegas, não toda irregularidade que existe. Isso está escrito no texto, não escondido.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O achado que mudou o escopo veio no segundo dia, reconferindo o banco: parte das 188 não tem sanção na própria empresa. Elas foram marcadas como positivas só por ter **sócio em comum com outra empresa sancionada**. Ou seja, o mecanismo do rótulo é o mesmo que a hipótese queria testar. Um modelo que usa a aresta de sócio teria uma vantagem \"de dentro\".",
+      },
+      {
+        type: "image",
+        src: "/blog/hin-empresas/circularidade-socio-comum.webp",
+        alt: "Diagrama com um sócio sancionado como pessoa física ligado a duas empresas, A e B, nenhuma sancionada diretamente",
+        caption: "Caso real anonimizado: as duas empresas só viram positivas por causa do sócio. É a circularidade que separei em outro rótulo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A saída foi ter dois rótulos. O principal, `y_direto`, usa só as **148 empresas com sanção direta**. O secundário, `y_qualquer`, inclui as 40 via sócio e serve só como análise de sensibilidade, sempre declarado.",
+      },
+      { type: "heading", level: 2, text: "3. O grafo" },
+      {
+        type: "paragraph",
+        text:
+          "A rede heterogênea tem cinco tipos de nó e três caminhos de hipótese (metapaths): empresa–sócio–empresa, empresa–endereço–empresa e empresa–vínculo político–empresa.",
+      },
+      {
+        type: "image",
+        src: "/blog/hin-empresas/metapaths.webp",
+        alt: "Esquema de três metapaths: sócio comum, endereço comum e vínculo político comum ligando duas empresas",
+        caption: "Os três metapaths de hipótese. Cada um liga duas empresas por um nó intermediário de outro tipo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Com 344 mil empresas, extrair metapath com busca em profundidade no `networkx` não escala. Troquei por produto de matrizes esparsas com `scipy.sparse`. A HIN completa monta em 23,5 segundos usando 0,44 GB, e cada metapath de hipótese sai em menos de 0,2 segundo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Dois bugs só apareceram com o banco real, nunca no dado sintético dos testes. O primeiro: `pandas.read_sql_query` devolve `NaN` para texto nulo, e `NaN or \"\"` não pega isso, porque `NaN` é *truthy*. O segundo foi pior: o nó `municipio` tem 7 nós para 344 mil empresas, e o produto do metapath via município tentou alocar **187 GiB**. Coloquei um guarda-corpo que estima o tamanho do produto antes de calcular. E a própria estimativa tinha um overflow silencioso em `int32`:",
+      },
+      {
+        type: "code",
+        language: "python",
+        code: "# cast explicito para int64: indptr do scipy vem em int32, e np.dot em\n# int32 estoura silenciosamente\nnnz_por_coluna_a = np.diff(a.tocsc().indptr).astype(np.int64)\nnnz_por_linha_b = np.diff(b.tocsr().indptr).astype(np.int64)\nreturn int(np.dot(nnz_por_coluna_a, nnz_por_linha_b))",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Acima do limite, o código levanta `MetapathExplosionError` com uma mensagem clara em vez de derrubar a máquina. O metapath de município saiu da hipótese.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O Neo4j (com Graph Data Science) roda num container na minha VPS e serve para explorar e validar o grafo em Cypher. Ele não treina nada: o treino é em PyTorch Geometric, na máquina local.",
+      },
+      { type: "heading", level: 2, text: "4. Os três modelos" },
+      {
+        type: "list",
+        items: [
+          "**Tabular**: XGBoost com peso de classe por fold, sem ver o grafo.",
+          "**GNN homogênea**: os três metapaths colapsados num grafo empresa–empresa único (2.023.424 arestas), com GraphSAGE. Precisei podar endereços com grau muito alto, como grandes prédios comerciais, que dominavam o grafo.",
+          "**HAN/HGT**: cada tipo de nó e relação modelado separadamente. Só a empresa tem atributos; sócio, endereço e vínculo político recebem embedding aprendido.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Avaliação: validação cruzada estratificada repetida (5 folds × 6 repetições = 30 folds), mesmos folds e mesma semente para os três modelos, e teste de Wilcoxon pareado sobre o PR-AUC de cada fold.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A máquina local tem 7,8 GB de RAM. A configuração original do HGT estourou memória, então reduzi as dimensões e tirei o município. O pico caiu para cerca de 5 GB. Uma rodada completa dos três modelos levava de 7 a 16 horas, e três reboots perderam rodadas inteiras até eu colocar checkpoint por etapa.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Também apareceu um bug de reprodutibilidade: `torch.manual_seed` era chamado na construção do modelo, não a cada fold. Movi a semente para dentro do `fit_predict` e escrevi um teste que \"suja\" o RNG global de propósito antes de comparar.",
+      },
+      { type: "heading", level: 2, text: "5. O resultado: o modelo mais sofisticado perdeu" },
+      {
+        type: "paragraph",
+        text:
+          "Rodei a comparação completa quatro vezes, conforme adicionava features (107, 117 e depois 124 colunas) e, por último, com o HGT ajustado. No rótulo principal, o HGT foi significativamente pior que o tabular nas quatro rodadas.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A objeção óbvia é \"vocês não treinaram direito\". Ela era justa: os hiperparâmetros do HGT tinham sido reduzidos por causa de memória, não ajustados. Testei 6 configurações e descobri que o modelo estava **subtreinado, não subdimensionado**: só subir de 50 para 150 épocas quase triplicou o PR-AUC numa avaliação rápida de 5 folds. Rodada final, com o HGT ajustado (lift sobre a taxa-base):",
+      },
+      {
+        type: "list",
+        items: [
+          "`y_direto` (principal): tabular **50,7×**, GNN homogênea **76,3×**, HGT **32,6×**.",
+          "`y_qualquer` (secundário): tabular 43,2×, GNN homogênea 40,1×, HGT **60,8×**.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "O ajuste melhorou o HGT em 39% no rótulo principal (de 23,5× para 32,6×), mas ele continuou atrás do tabular (p=0,0024) e da GNN homogênea (p<0,0001). O modelo mais simples com sinal de grafo, a GNN homogênea, foi o melhor.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "No rótulo secundário o HGT vence. Mas é exatamente o rótulo contaminado pela regra do sócio comum. A leitura mais simples é que mais treino deixou o HGT aprender melhor a própria regra de rotulagem, não um sinal novo de risco. Se fosse sinal real, o ganho apareceria também no rótulo principal.",
+      },
+      { type: "heading", level: 3, text: "Dois ablations que desmentiram minhas explicações" },
+      {
+        type: "paragraph",
+        text:
+          "Primeiro, eu achava que o tabular ia bem porque ganhou features explícitas de grafo (grau em cada metapath). Isolei os grupos de features e vi que não: o tabular com 117 colunas, **sem** nenhuma das 7 features novas, era o melhor (75,8×). Cada grupo sozinho não piorava de forma significativa, mas os dois juntos pioravam (50,7×, p=0,0062). Com só 148 positivos, adicionar features plausíveis sem reajustar a regularização piorou o modelo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Segundo, eu explicava a derrota do HGT com \"sobrecarga de informação\": nós sem atributos diluindo o sinal. Removi um tipo de nó por vez (5 folds). Sem sócio, o PR-AUC quase não mudou (0,0244 para 0,0231). Sem endereço, caiu para 0,0080. Sem vínculo político, 0,0102. O sócio comum, o centro da hipótese, foi o que menos importou dentro do HGT.",
+      },
+      { type: "heading", level: 2, text: "6. Publicação, e o que achei depois" },
+      {
+        type: "paragraph",
+        text:
+          "Escrevi o artigo em inglês e a versão em português, e publiquei o preprint no [Zenodo](https://doi.org/10.5281/zenodo.21961063) em 16/08/2026, com DOI e licença CC BY 4.0. Tentei o arXiv antes, mas a política de endosso para contas novas sem e-mail institucional travou a submissão.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Em novembro voltei ao projeto para verificar a robustez, separado do preprint e sem mexer nos números publicados:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Vazamento temporal parcial**: de 18% a 27% dos positivos com contrato público, dívida ativa, renúncia fiscal ou vínculo político só têm esse evento *depois* da sanção.",
+          "**Elegibilidade**: 41% dos positivos estão entre 0,42% das empresas que têm contrato público. Sanção CEIS/CNEP atinge quase só quem fornece ao governo. Então \"tem contrato\" mede em boa parte quem *pode* ser sancionado, não quem é arriscado.",
+          "**P-valor otimista**: o Wilcoxon trata os 30 folds como independentes, e eles não são. Implementei o teste t corrigido de Nadeau e Bengio, que deixa o erro-padrão 2,92× maior. Os logs antigos só guardaram média e desvio, então não dava para recalcular. Uma análise de limites mostra que só GNN homogênea > HGT sobrevive com correlação moderada entre folds.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Isso não muda a conclusão central, porque os três modelos usam as mesmas features. Muda a leitura dos lifts absolutos de 50× a 80×, que são em parte efeito de elegibilidade. Agora o script salva a métrica de cada fold no repositório, e rodei a comparação de novo com o código da versão publicada, num banco quase idêntico. O ranking se repetiu: no rótulo principal, a GNN homogênea ficou em primeiro, o tabular em segundo e o HGT em último.",
+      },
+      { type: "heading", level: 2, text: "Limites" },
+      {
+        type: "list",
+        items: [
+          "É um estudo **transversal**: feature e rótulo são fotografias de agora. Mostra associação, não prevê sanção no tempo.",
+          "O rótulo é incompleto. Empresa \"negativa\" pode só não ter sido pega.",
+          "Os ablations de tipo de nó usaram 5 folds, sem teste pareado. São sugestivos, não conclusivos.",
+          "O banco exato do preprint não foi guardado. A rerodada é uma replicação em dados quase idênticos, não uma reprodução bit a bit.",
+          "O teste corrigido sobre a rerodada ainda não foi calculado. Ainda faltam CV agrupada por comunidade, um baseline de propagação de rótulo e a avaliação só entre empresas com contrato público.",
+          "Uma região, 7 municípios. Não sei se o resultado vale para outro lugar.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "Fui atrás de mostrar que uma GNN heterogênea enxerga risco que o modelo tabular não enxerga, e os dados disseram o contrário. Um XGBoost bem montado e uma GNN simples, que colapsa tudo num grafo só, ganharam do HGT no rótulo que importa, mesmo depois de eu dar a ele a melhor chance que consegui. Para um órgão de controle com orçamento limitado, a escolha defensável é o modelo mais simples.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O que mais aprendi não foi sobre GNN. Foi conferir o rótulo antes de treinar, testar contra o banco real e não só contra dado sintético, guardar a métrica de cada fold e deixar o próprio resultado ser desmentido por um ablation. Duas das minhas explicações caíram assim, e o texto ficou melhor por isso.",
+      },
+    ],
+  },
+  {
+    slug: "bpf-check-auditorias-sanitarias",
+    title: "BPF Check: um app de auditoria sanitária que funciona sem internet",
+    date: "2026-12-04",
+    tags: ["React", "PWA", "Offline-first", "FastAPI", "n8n"],
+    excerpt:
+      "Como fiz o BPF Check, app de auditoria de Boas Práticas pela RDC 216 que funciona sem sinal na cozinha: banco no aparelho, fila idempotente, API própria em FastAPI e um assistente multiagente no n8n.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "O **BPF Check** é um app de auditoria de Boas Práticas em serviços de alimentação. A nutricionista abre o checklist da **RDC 216/2004** da Anvisa no celular, marca cada item como conforme, não conforme ou não aplicável, tira foto da evidência e no fim gera o relatório. Eu desenvolvi o app para a Rafaela Soares Souza Kobi, e ele virou o Trabalho de Conclusão de Curso dela na pós-graduação em Controle de Qualidade e Segurança de Alimentos do Ifes, Campus Piúma. Este post conta como o app funciona hoje, por que eu troquei o backend inteiro na versão 2 e o que deu trabalho para ele funcionar sem internet.",
+      },
+      {
+        type: "image",
+        src: "/blog/bpf-check/login.webp",
+        alt: "Tela de login do BPF Check no celular, com o logo e o aviso Baseado na RDC 216/2004",
+        caption: "A tela de entrada do app publicado. O botão de interrogação no canto abre o assistente.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "PWA em React + TypeScript + Vite, hospedado no Netlify e publicado na Google Play como TWA.",
+          "Checklist da RDC 216/2004 por seções, com progresso, auto-save, foto por item e relatório em PDF.",
+          "**Offline-first de verdade**: o banco do aparelho (IndexedDB) é a fonte de verdade da interface, e uma fila envia as mudanças quando a internet volta.",
+          "Na versão 2.0.0 troquei o Supabase por uma **API própria em FastAPI + PostgreSQL 16** na minha VPS, com migração automática no primeiro login.",
+          "Um assistente no **n8n** com um orquestrador e 8 agentes especialistas responde dúvidas sobre o app e sobre a RDC 216.",
+          "Na avaliação do TCC com profissionais de Nutrição, o app teve **81,4 pontos** na escala SUS de usabilidade.",
+          "93 commits entre dezembro de 2025 e novembro de 2026.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. O problema" },
+      {
+        type: "paragraph",
+        text:
+          "Auditoria de Boas Práticas ainda é feita muito em formulário de papel. O resumo do TCC aponta o que isso custa: rastreabilidade ruim, laudo que demora a sair e não conformidade que demora a ser corrigida. A ideia do BPF Check é simples: transformar os requisitos da RDC 216/2004 numa lista de verificação no celular, com foto tirada na hora, e deixar o relatório pronto no fim da visita.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "E a auditoria acontece em cozinha, despensa e câmara fria, onde o sinal de celular é ruim. Um app que trava sem internet não serve para esse trabalho.",
+      },
+      { type: "heading", level: 2, text: "2. O que o app faz" },
+      {
+        type: "list",
+        items: [
+          "**Painel inicial** com total de auditorias, em andamento, concluídas e taxa de conformidade.",
+          "**Checklist por seção**, com a barra de progresso de cada seção. Cada item recebe conforme, não conforme ou não aplicável, mais uma observação.",
+          "**Auto-save**: cada toque já fica salvo. Não existe botão de salvar.",
+          "**Foto por item**, tirada direto pela câmera do aparelho, como evidência.",
+          "**Finalização com validação**: a auditoria só é concluída com todos os itens respondidos.",
+          "**Relatório** da auditoria com exportação em PDF (jsPDF + jspdf-autotable), histórico e lista de relatórios.",
+          "**Perfil** com o estado da sincronização: o que ainda está na fila e se algo foi recusado.",
+          "Navegação por uma barra inferior com Início, Auditorias, Relatórios, Perfil e um botão central de nova auditoria.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "O app é instalável como PWA e também está na [Google Play](https://play.google.com/store/apps/details?id=app.netlify.bpfcheck.twa). A versão da loja é uma TWA, que abre o próprio site dentro de um app Android. Por isso o frontend continua em `bpfcheck.netlify.app`: a TWA depende desse domínio.",
+      },
+      { type: "heading", level: 2, text: "3. Arquitetura" },
+      {
+        type: "list",
+        items: [
+          "**Frontend:** React 18, TypeScript, Vite, Tailwind e shadcn/ui, no Netlify.",
+          "**Offline:** IndexedDB com Dexie.js e service worker gerado pelo `vite-plugin-pwa` (Workbox).",
+          "**Backend:** FastAPI com psycopg, PostgreSQL 16 num container dedicado e as fotos num volume Docker. Roda na minha VPS, atrás do Traefik do Coolify.",
+          "**Chat:** n8n na mesma VPS, chamado por uma função do Netlify que faz o papel de proxy.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Até a versão 1.x o backend era o Supabase: autenticação, banco e storage das fotos. Na 2.0.0, em novembro de 2026, eu troquei tudo por uma API própria. O motivo principal foi o offline: com a API sob meu controle, consegui desenhar todas as escritas para serem idempotentes, e isso simplificou muito a sincronização.",
+      },
+      { type: "heading", level: 2, text: "4. Offline-first: a parte difícil" },
+      { type: "heading", level: 3, text: "A primeira tentativa" },
+      {
+        type: "paragraph",
+        text:
+          "O offline não saiu de primeira. O histórico do repositório tem um dia inteiro de março de 2026 com uma sequência de commits de offline seguida de um revert. A versão que foi ao ar em junho (v1.1.0) já guardava o checklist em cache e mantinha uma fila de envio, mas carregava um problema de origem: as auditorias criadas offline ganhavam um ID temporário, e o sincronizador precisava trocar esse ID pelo ID real do servidor depois do envio. Toda resposta e toda foto penduradas naquela auditoria tinham que ser remapeadas.",
+      },
+      { type: "heading", level: 3, text: "Como ficou na versão 2" },
+      {
+        type: "paragraph",
+        text:
+          "A regra nova é: **o banco local é a fonte de verdade da interface**. A tela sempre lê do IndexedDB. A API só alimenta esse banco e recebe as alterações. Três decisões fazem isso funcionar:",
+      },
+      {
+        type: "list",
+        items: [
+          "**IDs gerados no aparelho.** Auditorias e fotos nascem com `crypto.randomUUID()`. Sem ID temporário, sem remapeamento.",
+          "**Uma fila única e idempotente.** Toda alteração vira uma operação na tabela `outbox`, enviada em ordem. As rotas de escrita são `PUT` com o ID do aparelho, então reenviar a mesma operação é seguro. Uma edição nova do mesmo item substitui a pendente.",
+          "**Conflito resolvido por item.** Cada resposta leva o horário em que foi feita no aparelho, e o servidor só aceita a versão mais nova (last-write-wins).",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "No servidor, o last-write-wins cabe numa cláusula `WHERE` do upsert. Um reenvio atrasado com horário mais antigo simplesmente não atualiza nada:",
+      },
+      {
+        type: "code",
+        language: "sql",
+        code: "INSERT INTO audit_items (audit_id, checklist_item_id, result, observation, updated_at)\nVALUES (%s, %s, %s, %s, %s)\nON CONFLICT (audit_id, checklist_item_id) DO UPDATE SET\n    result = EXCLUDED.result, observation = EXCLUDED.observation,\n    updated_at = EXCLUDED.updated_at\nWHERE audit_items.updated_at <= EXCLUDED.updated_at",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A fila roda ao abrir o app, ao reconectar, quando a aba volta a ficar visível e a cada 30 segundos. Ela separa dois tipos de erro. Falha temporária (rede, erro 5xx, 408, 429, 401) para a fila ali mesmo e tenta depois, sem perder a ordem. Erro definitivo, como uma validação recusada, tira só aquela operação da fila ativa para não travar o resto, e o app mostra um aviso com \"Tentar novamente\".",
+      },
+      { type: "heading", level: 3, text: "Fotos e dados da versão antiga" },
+      {
+        type: "paragraph",
+        text:
+          "Foto é o que mais pesa no IndexedDB e no plano de dados. Antes de guardar, o app reduz cada foto para no máximo 1600 px no lado maior, em JPEG com qualidade 80%, e só usa a versão reduzida se ela ficou menor que o original. Depois do upload, o arquivo sai do aparelho e fica só a URL.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Quem tinha auditorias presas na fila da versão 1.x não perdeu nada: na primeira abertura, `src/lib/legacy.ts` move esses dados para a fila nova e apaga os bancos antigos.",
+      },
+      { type: "heading", level: 2, text: "5. A API própria" },
+      {
+        type: "paragraph",
+        text:
+          "A API tem poucas rotas: login, checklist, auditorias, respostas em lote, finalização e fotos. Alguns pontos:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Senhas em bcrypt**, compatíveis com os hashes `$2a$` do Supabase. Isso permitiu trazer as contas com a mesma senha.",
+          "**Token JWT de 60 dias**, renovado a cada abertura online. Quem audita offline por dias não pode ser deslogado no meio do trabalho.",
+          "**Finalização validada no servidor:** se faltar item, a API responde 409 com quantos itens foram respondidos e quantos existem.",
+          "**Fotos privadas:** o storage não é público. Cada foto é servida por uma URL assinada com HMAC, válida por 7 dias.",
+          "**Upload restrito** a JPEG, PNG e WebP, até 15 MB. SVG é recusado.",
+          "**Limite de login:** 10 tentativas erradas para o mesmo e-mail em 15 minutos bloqueiam o login com 429.",
+          "O schema fica em `api/schema.sql` e é aplicado de forma idempotente quando a API sobe.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Os testes da API usam um PostgreSQL embutido via `pgserver`, então rodam com `pytest` sem Docker. São 7 testes, cobrindo cadastro e login, um fluxo completo no estilo offline, permissões, o limite de tentativas, a recusa de SVG e a migração no primeiro login.",
+      },
+      { type: "heading", level: 3, text: "Migração do Supabase sem senha do banco" },
+      {
+        type: "paragraph",
+        text:
+          "Trocar de backend com usuários ativos tem um problema: não dá para pedir a todo mundo que crie conta de novo. A saída foi migrar no primeiro login. Quando alguém entra e ainda não existe na base nova, a API confere a senha no próprio Supabase. Se bater, cria a conta com **o mesmo id e a mesma senha** e, com o token dessa sessão, copia as auditorias, respostas, locais e fotos que aquela pessoa enxerga. O admin traz os dados de todos. Se a cópia falhar no meio, a conta fica marcada e a cópia é refeita no próximo login.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Assim não precisei da senha do banco do Supabase. Um script manual, que usa essa senha, ficou no repositório como alternativa.",
+      },
+      { type: "heading", level: 2, text: "6. O assistente no n8n" },
+      {
+        type: "paragraph",
+        text:
+          "O botão de interrogação abre um chat. A mensagem vai para uma função do Netlify, que repassa para o webhook de um workflow no n8n. O workflow tem 15 nós e segue o caminho:",
+      },
+      {
+        type: "code",
+        language: "text",
+        code: "Chat Trigger -> Orquestrador -> Parsear Rota -> Roteador -> Agente Especialista",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O **orquestrador** não responde nada. Ele só classifica a intenção e devolve um JSON de roteamento. Um nó de código extrai a rota desse JSON, com uma rota padrão de uso do app se o parse falhar, e um switch manda a mensagem para um dos **8 agentes**: uso do app, RDC geral, estrutura (seção 4.1), higiene, manipuladores, pragas e resíduos (4.2, 4.5 e 4.6), alimentos (4.7 a 4.10), documentação (4.11 e 4.12), sobre a autora e o TCC, e fora de escopo. Todos compartilham a mesma memória de janela, então a conversa mantém o contexto mesmo quando muda de agente.",
+      },
+      {
+        type: "image",
+        src: "/blog/bpf-check/agente-n8n.webp",
+        alt: "Workflow do n8n com o gatilho de chat, o orquestrador, o roteador e oito agentes especialistas ligados a um modelo e a uma memória compartilhada",
+        caption: "O fluxo do agente no editor do n8n. Nesta imagem os modelos ainda eram do Gemini; hoje os dois nós de modelo usam o OpenRouter.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Separar por especialista deixa cada prompt curto e focado num pedaço da norma. O modelo hoje é o **NVIDIA Nemotron** no plano gratuito do **OpenRouter**, com temperatura 0.2, tanto no orquestrador quanto nos especialistas.",
+      },
+      { type: "heading", level: 2, text: "Limites" },
+      {
+        type: "list",
+        items: [
+          "**É preciso abrir o app online uma vez** antes de usar offline. O checklist é baixado a cada abertura com internet.",
+          "**Conflito decidido pelo relógio do aparelho.** O last-write-wins é por item e confia no horário de quem respondeu.",
+          "**Não há recuperação de senha por e-mail.** Quem esquece a senha precisa que o admin redefina.",
+          "**O limite de tentativas de login fica na memória da API** e zera quando ela reinicia.",
+          "**O chat depende de um plano gratuito.** O limite diário do OpenRouter é por conta, e essa conta é dividida com outro chat meu. Quando o limite acaba, o assistente para até o dia seguinte.",
+          "**A migração automática depende do Supabase antigo continuar ativo**, para conferir a senha de quem ainda não entrou na versão nova.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "O que eu levo desse projeto é que offline-first não se adiciona no fim. Na primeira tentativa coloquei uma fila em cima de um app pensado para estar online, e veio o remapeamento de IDs. Na segunda, o banco do aparelho virou o centro, os IDs passaram a nascer no celular e a API aceita a mesma operação duas vezes. O código ficou menor e mais confiável.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A outra lição é a mesma de sempre: as regras da RDC 216 e a rotina de uma auditoria vieram da Rafaela, não de mim. O código está no [GitHub](https://github.com/brunokobi/bpfcheck) e o app pode ser aberto em [bpfcheck.netlify.app](https://bpfcheck.netlify.app). Checklists de Boas Práticas com foto também aparecem no módulo de UAN da [Rafanutri](https://rafanutri.brunokobi.tech), que contei no post [Rafanutri: plataforma para nutricionistas](https://brunokobi.tech/blog/rafanutri-plataforma-nutricionista).",
+      },
+    ],
+  },
+  {
+    slug: "frota-onibus-tempo-real",
+    title: "Frota Realtime: os ônibus do Rio em tempo real num mapa WebGL",
+    date: "2026-12-04",
+    tags: ["MapLibre", "Mapbox", "WebGL", "Netlify Functions", "Dados Abertos", "JavaScript"],
+    excerpt:
+      "Um mapa com a frota de ônibus do Rio de Janeiro ao vivo, a partir da API pública de GPS da prefeitura: proxy que corta a resposta em 7 segundos, animação entre atualizações e MapLibre contra Mapbox lado a lado.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "**Frota Realtime** é um mapa que eu fiz para ver os ônibus do Rio de Janeiro andando pela cidade. Os dados vêm da API pública de GPS da Mobilidade Rio, passam por uma Netlify Function e são desenhados em WebGL sobre imagem de satélite. O código está no [GitHub](https://github.com/brunokobi/frotarealtime) e a demo em [frotarealtime.netlify.app](https://frotarealtime.netlify.app/). Foram 24 commits entre 21 de junho e 2 de julho de 2026. Este post conta como ele funciona, o que deu trabalho e o que ainda não está bom.",
+      },
+      {
+        type: "image",
+        src: "/blog/frota-tempo-real/mapa-rio.webp",
+        alt: "Mapa de satélite do Rio de Janeiro com milhares de ícones de ônibus coloridos por velocidade, da Zona Oeste até a Baía de Guanabara",
+        caption: "Print do README: a aba Mapbox com a frota sobre o satélite. Verde em movimento, amarelo lento, vermelho parado.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "Fonte: o endpoint `dados.mobilidade.rio/gps/sppo`, a API pública de GPS dos ônibus da Mobilidade Rio.",
+          "Uma **Netlify Function** faz o proxy (a API não libera CORS para o navegador), corta a resposta em **7 segundos** ou **4 MB** e devolve o que chegou.",
+          "O payload sai compacto: um array `[id, linha, velocidade, lng, lat]` por ônibus em vez de GeoJSON.",
+          "O navegador busca de novo a cada **30 segundos** e anima cada ônibus da posição antiga para a nova em **4 segundos**.",
+          "Duas engines lado a lado: **MapLibre GL** (sem token) e **Mapbox GL** (carregado só quando a aba abre), com um painel que mede FPS das duas.",
+          "Hoje (4/12/2026) o endpoint da API responde 404, então a demo está sem dados. Detalhes em Limites.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. De onde vêm os dados" },
+      {
+        type: "paragraph",
+        text:
+          "A Prefeitura do Rio publica a posição dos ônibus do sistema municipal num endpoint aberto, sem chave: `https://dados.mobilidade.rio/gps/sppo`. Cada registro traz o número do ônibus (`ordem`), a `linha`, a `velocidade` e as coordenadas. Um detalhe que pega quem chega agora: latitude e longitude vêm como texto com **vírgula** decimal, no padrão brasileiro. Então a primeira coisa que o código faz é trocar a vírgula por ponto antes do `parseFloat`.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Antes de escrever o mapa, fiz um script solto, o `teste.js`, só para medir a API: status HTTP, se a resposta vinha comprimida, tamanho em MB e tempo de download. Foi ele que mostrou o problema central do projeto: a resposta é grande e às vezes lenta, e às vezes nem é JSON, e sim uma página de erro.",
+      },
+      { type: "heading", level: 2, text: "2. O proxy: cortar a resposta em vez de esperar" },
+      {
+        type: "paragraph",
+        text:
+          "O navegador não consegue chamar a API direto por causa de CORS. A saída foi uma Netlify Function, `get-rio.js`, que faz a requisição em Node com `Accept-Encoding: gzip, deflate`, descomprime com `zlib` e devolve JSON com `Access-Control-Allow-Origin: *`.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A primeira versão esperava a resposta inteira. Não funcionou bem: quando a API demorava, a função estourava o tempo e o mapa ficava vazio. No dia seguinte ao primeiro commit vieram três correções seguidas: cache no `localStorage`, um limite de 4 MB na resposta \"para evitar crash 502 da Netlify\" e o que chamei de **streaming parcial de 7s**. A ideia é simples: se em 7 segundos a resposta não terminou, eu corto a conexão e uso o que já chegou.",
+      },
+      {
+        type: "code",
+        language: "js",
+        code: "const MAX_BYTES = 4 * 1024 * 1024; // 4MB\nconst DEADLINE_MS = 7000;          // corta em 7s e usa o que chegou\n\n// ...\nif (motivo === 'parcial') {\n  const ultimoFechamento = rawData.lastIndexOf('}');\n  // ...\n  jsonParaParsear = rawData.slice(0, ultimoFechamento + 1) + ']';\n}",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Como a resposta é um array de objetos, cortar no meio deixa um JSON quebrado. O reparo procura o último `}` recebido, descarta o resto e fecha o array com `]`. O resultado é um JSON válido com os ônibus que chegaram até ali. A resposta leva um campo `parcial: true` para o front saber que a lista pode estar incompleta. Se em 7 segundos não chegou nem um objeto inteiro, a função devolve 504. Se o que chegou não começa com `[`, devolve 502 com os primeiros 200 caracteres da resposta, o que ajuda muito a descobrir o que a API mandou de fato.",
+      },
+      { type: "heading", level: 2, text: "3. Um payload menor" },
+      {
+        type: "paragraph",
+        text:
+          "Na mesma função, cada registro vira um array de cinco posições. Registros sem coordenada ou com coordenada zero são descartados ali mesmo:",
+      },
+      {
+        type: "code",
+        language: "js",
+        code: "const lat = parseFloat(onibus.latitude.replace(',', '.'));\nconst lng = parseFloat(onibus.longitude.replace(',', '.'));\nif (isNaN(lng) || isNaN(lat) || lng === 0 || lat === 0) return null;\nreturn [onibus.ordem, onibus.linha, parseFloat(onibus.velocidade) || 0, lng, lat];",
+      },
+      {
+        type: "paragraph",
+        text:
+          "No README anotei a diferença: cerca de 600 KB contra cerca de 3 MB, uns 70% menor do que mandar GeoJSON completo. O GeoJSON só é montado no navegador, na hora de entregar para o mapa.",
+      },
+      { type: "heading", level: 2, text: "4. O mapa" },
+      { type: "heading", level: 3, text: "Duas camadas e um cluster" },
+      {
+        type: "paragraph",
+        text:
+          "O mapa base é o satélite da Esri (World Imagery) no MapLibre e o estilo `satellite-streets-v12` no Mapbox. Os ônibus ficam numa source GeoJSON com cluster ligado até o zoom 10. Afastando o mapa, os pontos viram bolhas com a contagem, que mudam de cor a partir de 100 e de 500 ônibus. Clicar numa bolha dá zoom até ela se abrir. Do zoom 10 para dentro aparecem os ícones com o número da linha embaixo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O ícone é um SVG de ônibus gerado em três cores, e quem escolhe a cor é uma expressão do próprio estilo, sem JavaScript por ônibus: velocidade 0 é vermelho, abaixo de 20 km/h é amarelo, o resto é verde.",
+      },
+      {
+        type: "code",
+        language: "js",
+        code: "'icon-image': ['case',\n  ['==', ['to-number', ['get', 'velocidade']], 0], 'bus-red',\n  ['<', ['to-number', ['get', 'velocidade']], 20], 'bus-yellow',\n  'bus-green']",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Também tem uma camada de **heatmap** que liga por botão, um **filtro por linha** (digito `606` e só sobram os ônibus dessa linha, com a contagem) e um **rastro**: o navegador guarda as últimas 10 posições de cada ônibus e, ao clicar num deles, desenha esse histórico como uma linha pontilhada.",
+      },
+      { type: "heading", level: 3, text: "O que deixei de fora para ganhar desempenho" },
+      {
+        type: "list",
+        items: [
+          "`antialias: false` na criação do mapa.",
+          "`maxBounds` travando a câmera no Rio, de -44.5/-23.5 a -42.5/-22.0. Fora disso nenhum tile é baixado.",
+          "`text-ignore-placement: true` nos rótulos das linhas, para a engine não recalcular colisão de texto a cada atualização.",
+          "`tolerance: 0` na source, porque simplificação de geometria não faz sentido para pontos.",
+        ],
+      },
+      { type: "heading", level: 2, text: "5. Fazer os ônibus andarem" },
+      {
+        type: "paragraph",
+        text:
+          "Com uma atualização a cada 30 segundos, os ônibus pulariam de um lugar para outro. Para não pular, guardo a posição anterior de cada um e, quando chegam dados novos, interpolo entre a posição velha e a nova durante 4 segundos, com easing, usando `requestAnimationFrame`. Ônibus que não existiam antes aparecem direto na posição nova.",
+      },
+      {
+        type: "code",
+        language: "js",
+        code: "const DURATION = 4000;\nfunction frame(now) {\n  const t = easeInOut(Math.min((now - startTime) / DURATION, 1));\n  renderData({ parcial: data.parcial, buses: data.buses.map(([id, linha, vel, lng, lat]) => {\n    const o = oldPos.get(id);\n    return o ? [id, linha, vel, lerp(o[0], lng, t), lerp(o[1], lat, t)] : [id, linha, vel, lng, lat];\n  }) });\n  if (t < 1) animFrameId = requestAnimationFrame(frame); else animFrameId = null;\n}",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O polling para quando a aba fica escondida (`visibilitychange`) e volta com uma busca imediata quando ela reaparece. Uma busca nova cancela a anterior com `AbortController`, e uma flag impede duas buscas ao mesmo tempo. Essas foram as correções de race condition de 25 de junho.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Quando a API falha, o mapa não fica em branco: o último resultado bom fica salvo no `localStorage` e é exibido com um aviso de \"API indisponível\" e a idade do dado.",
+      },
+      { type: "heading", level: 2, text: "6. MapLibre contra Mapbox" },
+      {
+        type: "paragraph",
+        text:
+          "No dia 27 de junho coloquei duas abas: MapLibre GL 3.6.2 e Mapbox GL 3.6.0. As duas recebem exatamente os mesmos dados, com cluster, heatmap, rastro, cores e filtro iguais. O Mapbox só é baixado quando alguém clica na aba dele, e o token vem de uma segunda function, `get-mapbox-token`, que lê uma variável de ambiente do Netlify.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Na aba do Mapbox entrei com o que ele tem e o MapLibre não tem pronto: prédios 3D a partir do zoom 14 com cor pela altura, câmera inclinada a 50 graus e névoa (`setFog`). O botão **Análise** abre um painel que mede FPS, tempo de frame e o tempo até o primeiro frame depois de cada atualização, para as duas engines.",
+      },
+      {
+        type: "image",
+        src: "/blog/frota-tempo-real/paineis.webp",
+        alt: "Recorte do mapa com o painel de estatísticas da frota no topo e o painel de análise de renderização embaixo, comparando MapLibre e Mapbox",
+        caption: "Recorte do mesmo print: estatísticas da frota em cima e o painel de análise embaixo. Nessa medição o Mapbox ficou em 60 FPS e o MapLibre em 35.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "No momento daquele print, o painel de estatísticas mostrava 33% dos ônibus parados, velocidade média de 16 km/h e a linha 606 como a de mais ônibus na rua, com 252. O painel de análise mostrava 60 FPS no Mapbox e 35 no MapLibre. É uma medição só, numa máquina, com as duas abas carregadas. Serve para comparar as engines naquele momento, não como benchmark.",
+      },
+      { type: "heading", level: 2, text: "Limites" },
+      {
+        type: "list",
+        items: [
+          "**A demo está sem dados agora.** Em 4/12/2026, `dados.mobilidade.rio/gps/sppo` responde 404 com `no Route matched with those values`, e a minha function devolve 502. Ou o endpoint mudou de endereço, ou saiu do ar. Quem abre o site pela primeira vez vê o erro, porque não tem cache.",
+          "**\"Frota Ativa\" conta registros, não ônibus.** O código não deduplica por número do ônibus. O print mostra 21.956, enquanto o README fala em mais de 4.000 pontos. Se a API manda mais de um registro por veículo, o número infla, e o percentual de parados e a velocidade média também ficam distorcidos.",
+          "**Resposta parcial é resposta incompleta.** Quando o corte de 7 segundos entra, parte da frota simplesmente não aparece naquela atualização.",
+          "**A function aceita certificado inválido** (`rejectUnauthorized: false`). Foi o que destravou a conexão, mas não deveria ficar assim.",
+          "**A animação reconstrói tudo a cada frame.** Durante os 4 segundos, cada frame gera o GeoJSON inteiro e chama `setData` de novo. Funciona, mas é o ponto mais caro do front.",
+          "**O fallback de cache só atualiza o MapLibre.** Na aba do Mapbox, se a API falhar, os dados em cache não são redesenhados.",
+          "**O token do Mapbox é entregue ao navegador.** É um token público, mas precisa estar restrito por URL no painel do Mapbox para não consumirem a cota.",
+          "O projeto é um `index.html` com o JavaScript inline. Não tem testes.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "O mais útil que tirei daqui foi a decisão de não esperar a API. Com uma fonte lenta e grande, cortar em 7 segundos, consertar o JSON e mostrar o que chegou deu um mapa que quase sempre tem alguma coisa na tela, junto com o cache local para quando nada chega. O resto (payload compacto, cor pela expressão do estilo, câmera travada no Rio) é tirar trabalho da CPU e da rede para sobrar para a GPU.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O próximo passo é óbvio: descobrir o que aconteceu com o endpoint e voltar a ter dados. Depois disso, deduplicar por número do ônibus para os números do painel serem confiáveis. Se você gosta de mapa com dado ao vivo, o post sobre o [globo 3D em tempo real](/blog/globo-tempo-real) segue a mesma linha, só que com o planeta inteiro.",
+      },
+    ],
+  },
+  {
+    slug: "fullstack-invasion-3d",
+    title: "Fullstack Invasion 3D: meu portfólio virou um jogo de disco voador em React Three Fiber",
+    date: "2026-12-04",
+    tags: ["React", "Three.js", "React Three Fiber", "Game Dev", "Performance", "Supabase"],
+    excerpt:
+      "Uma versão jogável do meu portfólio: você pilota um disco voador, abduz vacas com nomes de tecnologias e disputa um placar global. Como foi feito e o que deu trabalho para rodar liso no navegador.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "**Fullstack Invasion 3D** é uma versão jogável do meu portfólio. Em vez de rolar uma página, você pilota um disco voador sobre uma fazenda à noite, abduz vacas que carregam o nome das tecnologias que eu uso e abre meus projetos voando até objetos espalhados pelo mapa. Quem termina rápido entra num placar global que aparece num telão dentro da própria cena. Está no ar em [brunokobi3d.netlify.app](https://brunokobi3d.netlify.app) e o código está no [GitHub](https://github.com/brunokobi/brunokobigame). Este post conta como ele funciona e o que deu trabalho.",
+      },
+      {
+        type: "image",
+        src: "/blog/fullstack-invasion-3d/fazenda.webp",
+        alt: "Visão geral da fazenda: disco voador sobre a estrada, vacas com nomes de tecnologias, milharal, trator, celeiro, antena, objetos de projetos e o telão do placar",
+        caption: "A fazenda numa versão anterior ao visual noturno: vacas à esquerda, celeiro (Sobre mim), antena (Contato), pasta e globo (Projetos e Mapas) e o telão do Top 10.",
+      },
+      { type: "heading", level: 2, text: "TL;DR" },
+      {
+        type: "list",
+        items: [
+          "React + TypeScript com **React Three Fiber** para o 3D e **Rapier** para a física, tudo rodando no navegador.",
+          "O objetivo é abduzir **8 vacas**, cada uma com uma tecnologia (React, TypeScript, Node.js, Python, AWS, Docker, PHP e PostgreSQL), no menor tempo possível.",
+          "O placar fica no **Supabase**: Top 10 por tempo, atualizado em tempo real por WebSocket e mostrado num telão 3D.",
+          "Teclado (WASD + Espaço) no computador, joystick virtual e botão de abdução no celular.",
+          "A maior parte do trabalho depois da primeira versão foi **desempenho**: tirar re-renders do React do loop de 60 quadros por segundo, cortar luzes e sombras e só baixar o pacote 3D quando o jogador clica para começar.",
+          "51 commits, de fevereiro a novembro de 2026.",
+        ],
+      },
+      { type: "hr" },
+      { type: "heading", level: 2, text: "1. A ideia e como se joga" },
+      {
+        type: "paragraph",
+        text:
+          "Portfólio costuma ser uma lista de cards. Eu queria que a pessoa explorasse o conteúdo. A cena é uma fazenda sob o luar: estrada no meio, milharal e trator de um lado, celeiro e antena do outro, colinas e montanhas no horizonte, lua cheia, estrelas e vagalumes. Cada parte do portfólio virou um lugar:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Celeiro**: abre o \"Sobre mim\".",
+          "**Antena parabólica**: abre o formulário de contato.",
+          "**Pasta \"Confidential\"**: abre a lista de projetos (Rafanutri, Tabela ACFDV, o mestrado com o grafo de empresas, Presence Now e o Sistema de Mapas).",
+          "**Globo**: abre um mapa interativo com marcos do mundo e leitura em voz alta.",
+          "**Vacas**: cada uma leva o nome de uma tecnologia flutuando sobre a cabeça.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Os controles são poucos. **W A S D** movem o disco, **Espaço** ou **Enter** liga o raio abdutor enquanto a tecla estiver pressionada, e arrastar o mouse gira a câmera. Para abrir um projeto, basta encostar o disco no objeto ou clicar nele. Na primeira abdução começa a corrida: o cronômetro roda desde que a cena aparece e para quando a oitava vaca é coletada.",
+      },
+      { type: "heading", level: 2, text: "2. A pilha" },
+      {
+        type: "list",
+        items: [
+          "**React 18 + TypeScript + Vite**, com Tailwind e Framer Motion na interface por cima do canvas.",
+          "**@react-three/fiber** para declarar a cena 3D como componentes React, e **@react-three/drei** para estrelas, nuvens, texto 3D, instancing e controles de câmera.",
+          "**@react-three/rapier** para física: o disco, as vacas e as zonas de colisão dos objetos são corpos rígidos.",
+          "**@react-three/postprocessing** para bloom, vinheta e tone mapping ACES.",
+          "**Zustand** para o estado do jogo (vacas coletadas, cronômetro, qual janela está aberta).",
+          "**Supabase** para o placar e o formulário de contato. Deploy no **Netlify**, com um redirect que manda toda rota para o `index.html`.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Quase tudo na cena é geometria feita em código: o disco é um cilindro com uma cúpula de vidro, as vacas são caixas, o milharal são 600 cilindros e 600 cápsulas desenhados com instancing, e a antena é montada a partir de blocos repetidos. Os únicos arquivos externos de cena são a textura da grama e os sons.",
+      },
+      { type: "heading", level: 2, text: "3. As mecânicas" },
+      { type: "heading", level: 3, text: "O disco" },
+      {
+        type: "paragraph",
+        text:
+          "O disco é um corpo dinâmico do Rapier com gravidade zero e rotação travada. A cada quadro eu leio as teclas (e o joystick, no celular), normalizo o vetor para a diagonal não ser mais rápida e aplico a velocidade direto no corpo. A inclinação é só visual: o grupo da nave pende para o lado do movimento e balança de leve.",
+      },
+      {
+        type: "code",
+        language: "tsx",
+        code: "const velocityX = x * MOVE_SPEED;\nconst velocityZ = z * MOVE_SPEED;\n\n// Aplica a velocidade linear\nrigidBodyRef.current.setLinvel({ x: velocityX, y: 0, z: velocityZ }, true);\n\n// Atualiza posição via ref mutável (sem re-renders Zustand)\nconst currentPos = rigidBodyRef.current.translation();\nufoPositionRef.x = currentPos.x;\nufoPositionRef.y = currentPos.y;\nufoPositionRef.z = currentPos.z;",
+      },
+      { type: "heading", level: 3, text: "A abdução" },
+      {
+        type: "paragraph",
+        text:
+          "Cada vaca mede a distância horizontal até o disco. Se estiver a menos de 3 unidades com o raio ligado, ela começa a subir: ganha velocidade vertical, é puxada para o centro do raio, gira, encolhe até 70% do tamanho e passa a brilhar em verde. Se o jogador solta o raio, o progresso volta mais rápido do que subiu e a vaca cai.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A coleta acontece quando o topo da vaca encosta na parte de baixo do disco, ou quando o Rapier registra contato físico entre os dois com o raio ligado. Antes, a vaca só sumia depois de passar de uma altura fixa, já acima da cúpula, o que parecia errado. Um `ref` impede que as duas checagens contem a mesma vaca duas vezes.",
+      },
+      { type: "heading", level: 3, text: "O placar" },
+      {
+        type: "paragraph",
+        text:
+          "Ao coletar a oitava vaca, o jogo para o cronômetro e consulta os 10 melhores tempos no Supabase. Se ainda há menos de 10 registros, ou se o tempo é menor que o pior do Top 10, aparece um formulário com nome de até 5 letras e país. O país vem pré-selecionado por geolocalização do IP e pode ser trocado. O telão 3D assina as mudanças da tabela `leaderboard` e recarrega o Top 10 quando alguém grava um recorde.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Sem as variáveis do Supabase o jogo continua funcionando: o cliente fica `null` e só o placar e o contato ficam desligados. Isso facilita rodar localmente sem configurar nada.",
+      },
+      { type: "heading", level: 2, text: "4. Desempenho: o React não pode estar no loop de 60 fps" },
+      {
+        type: "paragraph",
+        text:
+          "A primeira versão rodava, mas pesava. Em maio de 2026 fiz uma rodada de otimização em três commits, e quase todos os problemas tinham a mesma causa: estado do React sendo atualizado a cada quadro.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O exemplo mais claro era a posição do disco. Ela ficava no Zustand e as 8 vacas a assinavam para calcular a distância. Cada quadro, cada vaca re-renderizava. A mensagem do commit estima cerca de 480 re-renders por segundo. A solução foi tirar a posição do estado e colocá-la num objeto comum:",
+      },
+      {
+        type: "code",
+        language: "ts",
+        code: "// Posição do OVNI compartilhada entre componentes como objeto mutável.\n// Atualizado todo frame em UFO.tsx, lido em TechCows.tsx.\n// Usar um objeto simples evita chamadas ao Zustand (e re-renders) a 60fps.\nexport const ufoPositionRef = {\n  x: 0,\n  y: 0,\n  z: 0,\n};",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A mesma regra virou padrão no resto do jogo:",
+      },
+      {
+        type: "list",
+        items: [
+          "O progresso da abdução de cada vaca saiu do `useState` para `useRef`, e escala, brilho e opacidade são alterados direto nas malhas. O estado só muda nas bordas, quando a vaca começa ou para de brilhar.",
+          "O joystick do celular usa `useMotionValue` do Framer Motion, que mexe no DOM sem re-renderizar.",
+          "O cronômetro do HUD passou de 10 ms para 50 ms por atualização, e o HUD assina cada campo do store separadamente.",
+          "O personagem que atravessa o céu em dois momentos da partida só é montado durante essas janelas de voo. Fora delas, não existe na cena.",
+          "A câmera só chama `controls.update()` quando ainda está se movendo para o alvo.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Do lado da GPU, os cortes foram: 8 luzes pontuais do anel do disco viraram uma só; a resolução de renderização ficou limitada a 1,5x e passou a cair sozinha com `AdaptiveDpr`; as rochas do horizonte viraram instâncias de uma única malha; o HDRI de ambiente saiu; a névoa exponencial virou linear; as vacas deixaram de usar detecção contínua de colisão, desnecessária para objetos lentos; e o mapa de sombra caiu de 2048 para 512 pixels.",
+      },
+      { type: "heading", level: 2, text: "5. Carregar só quando precisa" },
+      {
+        type: "paragraph",
+        text:
+          "A tela inicial era um timer falso de 5 segundos. Depois dele o jogo navegava para outra rota e só então montava a cena, então havia um segundo carregamento escondido logo depois da barra chegar a 100%.",
+      },
+      {
+        type: "image",
+        src: "/blog/fullstack-invasion-3d/loading.webp",
+        alt: "Tela inicial escura com estrelas e o botão Inicializar Sistema",
+        caption: "A tela inicial. O pacote 3D só é baixado depois do clique.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Em julho juntei as duas coisas. A cena 3D virou um `import()` dinâmico disparado só no clique em \"Inicializar Sistema\". A barra de progresso anda suavemente até 92% e só chega a 100% quando a cena avisa que está pronta: física carregada, textura carregada e 3 quadros já renderizados, para não marcar pronto num quadro que ainda está compilando shaders. Só então o loading some, a música começa e o cronômetro dispara.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Tinha uma pegadinha no Vite. Eu tinha colocado `three` e o Rapier em chunks nomeados no `manualChunks`, achando que ajudaria o cache. Isso fazia o Vite pré-carregar esse pacote já no `index.html`, antes do clique, e anulava a divisão. Tirei os dois de lá e deixei o Rollup decidir; ficaram só `framer` e `vendor`.",
+      },
+      { type: "heading", level: 2, text: "6. O visual noturno e um bug de tela preta" },
+      {
+        type: "paragraph",
+        text:
+          "Em novembro refiz a iluminação. O céu é um domo com um shader simples: degradê de quase preto no alto para roxo-azulado no horizonte, com um brilho em volta da lua. A luz principal vem da direção da lua e projeta sombra, há uma luz frontal sem sombra para tirar os objetos da silhueta e duas contraluzes, uma quente do lado do celeiro e uma roxa do lado do milharal. Por cima, bloom nas luzes neon, vinheta e tone mapping ACES. Para o pós-processamento funcionar com a versão do `three` do projeto, a biblioteca `postprocessing` ficou fixada em 6.36.x via `overrides` no `package.json`.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Esse visual trouxe um bug curioso: a tela inteira ficava preta enquanto o raio estava ligado. A luz do raio, com intensidade 200 e colada no motor, gerava um brilho especular tão forte que estourava o buffer HDR. O bloom espalhava esse valor inválido pela imagem toda. A correção foi descer a luz para baixo do motor e reduzir a intensidade para 40.",
+      },
+      { type: "heading", level: 2, text: "Limites" },
+      {
+        type: "list",
+        items: [
+          "**Testes quase não existem.** O único arquivo de teste do repositório é um exemplo que verifica `true`. A física e o placar foram testados jogando.",
+          "**Algumas decisões de desempenho voltaram atrás** com o visual noturno: o mapa de sombra subiu de 512 para 1024 e as estrelas voltaram a 2500. Não medi o impacto disso em celulares mais fracos.",
+          "**O celular joga, mas o mouse ainda manda.** Joystick e botão de abdução existem, mas a câmera é pensada para arrastar com o mouse.",
+          "**A lista de países do formulário tem 13 opções.** Se a geolocalização devolver um país fora dela, fica o Brasil como padrão.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Conclusão" },
+      {
+        type: "paragraph",
+        text:
+          "O que mais aprendi aqui foi separar dois mundos. O React é ótimo para dizer *o que* existe na cena e para a interface em volta dela. O que muda a cada quadro (posição, escala, brilho, progresso) precisa ficar fora dele, em refs e objetos mutáveis. Quando essa regra entrou, o jogo ficou leve o bastante para o celular.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O próximo passo natural é mover a validação do recorde para o servidor e escrever testes para a lógica de abdução e do placar. Enquanto isso, o disco está estacionado na fazenda esperando piloto em [brunokobi3d.netlify.app](https://brunokobi3d.netlify.app).",
+      },
+    ],
+  },
+  {
     slug: "rafanutri-plataforma-nutricionista",
     title: "Rafanutri: uma plataforma para nutricionistas, do consultório à cozinha industrial",
     date: "2026-12-04",
