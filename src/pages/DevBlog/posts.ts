@@ -22,6 +22,340 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "menace-caixas-de-fosforo",
+    title: "MENACE: a IA de 1961 feita com 304 caixas de fósforo, recriada em Python",
+    date: "2026-12-04",
+    tags: ["IA", "Reinforcement Learning", "Python", "História da computação"],
+    excerpt:
+      "Em 1961, Donald Michie ensinou caixas de fósforo com miçangas a jogar jogo da velha. Recriei o MENACE em Python, confirmei as 304 caixas e descobri que a regra original pode travar o aprendizado.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "Hoje se fala o tempo todo em aprendizado por reforço (reinforcement learning), a técnica por trás de IAs que vencem campeões de xadrez e Go. A ideia central é simples: a máquina tenta, recebe recompensa ou punição pelo resultado e ajusta a estratégia. Em 1961, o pesquisador britânico **Donald Michie**, que trabalhou com Alan Turing em Bletchley Park na guerra, quis testar essa ideia sem ter um computador à mão. Ele construiu o **MENACE** (Machine Educable Noughts And Crosses Engine), uma máquina que aprende a jogar jogo da velha feita só de caixas de fósforo e miçangas coloridas.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Eu gosto dessa história, mas queria ver os números de perto. Então recriei o MENACE em Python, com as regras que o Michie descreveu no artigo de 1963, e rodei milhares de partidas. Este post conta como a máquina funciona, o que a simulação confirmou e um detalhe da regra original que quase nunca aparece quando a história é contada.",
+      },
+      { type: "heading", level: 2, text: "Como o MENACE funciona" },
+      {
+        type: "list",
+        items: [
+          "**Uma caixa por posição do tabuleiro.** Cada caixa de fósforo tem desenhado um estado do jogo em que é a vez do MENACE jogar.",
+          "**Uma cor de miçanga por jogada.** Dentro da caixa ficam miçangas de cores diferentes, uma cor para cada casa livre.",
+          "**Jogar é sortear.** Na vez do MENACE, o operador abre a caixa da posição atual, tira uma miçanga sem olhar e joga na casa daquela cor. Quanto mais miçangas de uma cor, maior a chance daquela jogada.",
+          "**Recompensa e punição.** No fim da partida, cada miçanga usada volta para a sua caixa com um ajuste: vitória coloca 3 miçangas extras da mesma cor, empate coloca 1 e derrota tira a miçanga usada.",
+          "**Caixa vazia é desistência.** Se a caixa da posição atual não tiver nenhuma miçanga, o MENACE desiste da partida.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "No começo, as caixas da primeira jogada têm 4 miçangas de cada cor, as da segunda jogada 3, as da terceira 2 e as da quarta 1. A última jogada não precisa de caixa, porque só resta uma casa livre.",
+      },
+      { type: "heading", level: 2, text: "Por que 304 caixas" },
+      {
+        type: "paragraph",
+        text:
+          "O jogo da velha tem milhares de posições possíveis, e o Michie não ia colar milhares de caixas. O truque é a simetria: girar ou espelhar o tabuleiro não muda a situação do jogo, então todas as versões giradas ou espelhadas de uma posição podem usar a mesma caixa. Contando só as posições em que o MENACE (que começa) está na vez, sem vencedor ainda e com mais de uma casa livre, e juntando as simétricas, sobram exatamente **304**. Minha simulação percorre todas as partidas possíveis e chega no mesmo número:",
+      },
+      {
+        type: "code",
+        language: "python",
+        code: "# as 8 simetrias do tabuleiro: 4 rotações, com e sem espelho\ndef canon(b):\n    return min(''.join(b[i] for i in s) for s in SYMS)\n\nseen = set()\ndef explore(b, turn):\n    if winner(b):\n        return\n    if turn == 'X' and b.count(' ') > 1:\n        seen.add(canon(b))\n    for i in range(9):\n        if b[i] == ' ':\n            explore(b[:i] + turn + b[i+1:], 'O' if turn == 'X' else 'X')\n\nexplore(' ' * 9, 'X')\nprint(len(seen))  # 304",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O mesmo truque reduz as cores dentro de cada caixa: na posição inicial, por exemplo, só existem 3 jogadas diferentes de verdade (centro, canto e lateral), porque todos os cantos são equivalentes, assim como todas as laterais.",
+      },
+      { type: "heading", level: 2, text: "Ele aprende mesmo?" },
+      {
+        type: "paragraph",
+        text:
+          "Coloquei o MENACE para jogar contra um adversário perfeito, que calcula todas as continuações (minimax) e nunca erra. Contra ele, o melhor resultado possível é empatar. Rodei 50 simulações de 300 partidas cada, e a curva de derrotas ficou assim:",
+      },
+      {
+        type: "image",
+        src: "/blog/menace-caixas-de-fosforo/curva-aprendizado.webp",
+        alt: "Gráfico da porcentagem de partidas perdidas pelo MENACE contra um adversário perfeito, caindo de 78% nas primeiras 10 partidas para menos de 5% depois de 100 partidas",
+        caption: "Média de 50 simulações. Nas primeiras 10 partidas o MENACE perde 78%; da centésima em diante, perde menos de 5% e quase tudo vira empate.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Sem nenhuma regra de jogo da velha programada, só com miçangas sendo somadas e tiradas, a máquina passa de perder quase sempre para empatar quase sempre. Em média, levou umas 60 partidas até conseguir 20 seguidas sem perder.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "No relato do Michie, o MENACE passou a empatar com regularidade depois de umas 20 partidas, num torneio de 220 partidas contra o próprio Michie. É bem mais rápido que a minha simulação, e faz sentido: o Michie é um humano jogando, que testa a máquina de propósito, não um algoritmo que joga sempre a melhor resposta. Também vale uma correção à versão que circula nas redes, de que as caixas \"aprenderam a jogar perfeitamente\": contra um bom jogador, o máximo que se consegue no jogo da velha é o empate, e foi isso que o MENACE aprendeu.",
+      },
+      { type: "heading", level: 2, text: "O detalhe que trava o aprendizado" },
+      {
+        type: "paragraph",
+        text:
+          "A primeira versão da minha simulação seguia a regra ao pé da letra: caixa vazia, o MENACE desiste. Contra o adversário perfeito, das 20 simulações que rodei assim, **15 travaram**: no fim, o MENACE perdia 100% das partidas. Só 5 convergiram para o empate.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O motivo é um ciclo sem saída. No começo, o MENACE perde muito, e cada derrota tira miçangas. Quando uma caixa esvazia, ele desiste toda vez que chega naquela posição, e cada desistência conta como derrota e tira miçangas das caixas anteriores, até esvaziar também a caixa da primeira jogada. A partir daí ele desiste antes de começar, para sempre. Em linguagem de aprendizado por reforço, é a punição forte demais acabando com a exploração antes de a máquina achar uma estratégia boa.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A correção que usei foi reabastecer: quando uma caixa fica vazia, ela volta a ter uma miçanga de cada cor. Com isso, 49 das 50 simulações convergiram para o empate (a que sobrou ainda perdia de vez em quando no fim das 300 partidas), e é dessa versão o gráfico acima. Contra um adversário que joga ao acaso, o aprendizado é mais lento, porque ele leva o jogo para posições estranhas que a máquina ainda não viu: depois de 2.000 partidas o MENACE vence 82% e ainda perde 8%.",
+      },
+      { type: "heading", level: 2, text: "O que isso tem a ver com a IA de hoje" },
+      {
+        type: "paragraph",
+        text:
+          "Cada caixa do MENACE é, na prática, uma linha de uma tabela de política: dado um estado, qual a probabilidade de cada ação. As miçangas são os pesos, e somar ou tirar miçangas é atualizar a política pelo resultado do episódio. Os algoritmos modernos trocam a tabela por uma rede neural, porque xadrez e Go têm posições demais para caber em caixas, mas a ideia de reforçar o que levou à vitória é a mesma.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "E os problemas também são parecidos. Recompensa mal calibrada trava o aprendizado (o caso das caixas vazias), o oponente define o que a máquina aprende (contra o adversário perfeito ela aprende a empatar, contra o aleatório aprende a vencer) e quanto mais estados, mais partidas são necessárias. Por trás dos data centers de hoje, a lógica ainda cabe em 304 caixas de fósforo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O [código completo da simulação](https://brunokobi.tech/blog/menace-caixas-de-fosforo/menace.py) tem menos de 100 linhas de Python, sem nenhuma biblioteca externa. Rode `python3 menace.py` para a versão com reabastecimento ou `python3 menace.py --estrito` para ver a regra original travando.",
+      },
+    ],
+  },
+  {
+    slug: "project-maven-custo-infra-ia",
+    title: "Project Maven: o custo de IA não está no modelo, está na infraestrutura",
+    date: "2026-12-04",
+    tags: ["IA", "Edge Computing", "Cloud", "Arquitetura", "MLOps"],
+    excerpt:
+      "O que o programa de visão computacional do Pentágono ensina sobre o custo real de colocar IA em produção: inferência na borda, banda de satélite, nuvem de bilhões e o que disso vale para quem desenvolve sistemas comuns.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "Quando se fala de IA militar, a conversa costuma ir para o algoritmo ou para a ética. Eu quero olhar para outra coisa: a infraestrutura e o custo de manter um sistema desses de pé. O **Project Maven**, o programa de visão computacional do Departamento de Defesa dos Estados Unidos, é um bom caso de estudo porque leva ao extremo problemas que qualquer pessoa que coloca IA em produção encontra em escala menor. Neste post separo o que é público e verificável do que é estimativa minha, e no fim tiro as lições para o nosso dia a dia.",
+      },
+      {
+        type: "image",
+        src: "/blog/project-maven-custo-infra/infra-custo.webp",
+        alt: "Ilustração em estilo 8-bit mostrando um drone com inferência na borda, um link de satélite e uma nuvem com clusters Kubernetes, data lake e pipeline de MLOps, cada parte com uma etiqueta de custo",
+        caption: "Ilustração das três camadas de custo: hardware na borda, transporte por satélite e a nuvem que guarda os dados e retreina os modelos.",
+      },
+      { type: "heading", level: 2, text: "O que é o Project Maven" },
+      {
+        type: "paragraph",
+        text:
+          "O Maven foi criado em abril de 2017 com o nome oficial de Algorithmic Warfare Cross-Functional Team. O objetivo inicial era usar visão computacional para analisar as horas de vídeo gravadas por drones, detectando veículos, pessoas e estruturas, porque não havia analistas suficientes para assistir a tudo. O Google participou no começo, mas em 2018, depois de protestos de milhares de funcionários, anunciou que não renovaria o contrato. Em 2023 a gestão passou para a NGA, a agência de inteligência geoespacial americana.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A parte de software hoje é em boa parte o **Maven Smart System**, da Palantir. O contrato começou em maio de 2024 com teto de US$ 480 milhões em cinco anos. Um ano depois, o Departamento de Defesa aumentou o teto em US$ 795 milhões, para perto de US$ 1,3 bilhão até 2029, justificando com a demanda esperada dos usuários militares. Em março de 2026, segundo a Reuters, um memorando tornou o Maven um programa oficial, com orçamento plurianual, e passou a supervisão para o escritório de dados e IA do Pentágono (CDAO).",
+      },
+      { type: "heading", level: 2, text: "Camada 1: a borda" },
+      {
+        type: "paragraph",
+        text:
+          "No nosso dia a dia de desenvolvimento, a banda é farta e a latência é previsível. Num drone em operação, nenhuma das duas coisas é garantida. Por isso a lógica é o **edge computing** levado ao limite: em vez de mandar o vídeo bruto para a nuvem, roda-se o modelo de detecção no próprio equipamento e envia-se só o resultado, como o tipo de objeto, as coordenadas e a confiança.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Para ter uma noção da diferença, fiz uma conta ilustrativa (são suposições minhas, não números do programa). Um vídeo em 1080p comprimido a 5 Mbit/s gera cerca de 2,25 GB por hora. Se em vez disso o equipamento mandar 10 detecções por segundo, com uns 100 bytes cada, são 1 KB/s, ou 3,6 MB por hora. Isso dá **mais de 600 vezes menos dados** para transmitir. O preço é o hardware: processar vídeo em tempo real no equipamento exige chips de inferência ou GPUs embarcadas, feitos para aguentar vibração, calor e frio, e esse hardware é bem mais caro que um servidor comum. Não encontrei números públicos confiáveis do custo por unidade, então não vou inventar um.",
+      },
+      { type: "heading", level: 2, text: "Camada 2: o transporte" },
+      {
+        type: "paragraph",
+        text:
+          "Mesmo enviando só metadados, a informação precisa chegar, e em operação militar isso costuma ser por satélite, com criptografia e redundância. É um custo contínuo: não se paga uma vez, paga-se todo mês, enquanto o sistema estiver no ar. E é o tipo de custo que cresce com o número de equipamentos em campo, não com o tamanho do modelo.",
+      },
+      { type: "heading", level: 2, text: "Camada 3: a nuvem" },
+      {
+        type: "paragraph",
+        text:
+          "O vídeo bruto não desaparece: ele é guardado depois para análise, auditoria e, principalmente, para rotular novos exemplos e retreinar os modelos. Isso significa armazenamento na casa dos petabytes, pipelines de rotulagem e clusters de GPU para treino. É aqui que a conta realmente cresce.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Para dar escala: em dezembro de 2022 o Pentágono assinou o **JWCC** (Joint Warfighting Cloud Capability), um contrato de nuvem com teto de **US$ 9 bilhões** até junho de 2028, dividido entre AWS, Google, Microsoft e Oracle. Ele substituiu o JEDI, de US$ 10 bilhões com um fornecedor só, cancelado em 2021. Um cuidado importante, que muita gente erra: o JWCC não é o contrato do Maven. É a nuvem de todo o Departamento de Defesa, em todos os níveis de sigilo, e serve a muitos programas. Também é um teto, não um valor gasto: nenhum dinheiro foi comprometido na assinatura, e cada uso vira um pedido separado. O que ele mostra é a ordem de grandeza da infraestrutura que sustenta programas como o Maven.",
+      },
+      { type: "heading", level: 2, text: "O que isso ensina para quem desenvolve sistemas comuns" },
+      {
+        type: "paragraph",
+        text:
+          "No desenvolvimento de software para empresas, a esteira é mais previsível: uma aplicação web, um banco gerenciado como o Supabase, APIs em FastAPI e alguns contêineres Docker. Mesmo assim, as lições do Maven se aplicam:",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**O modelo é a parte barata.** O custo está em levar os dados até ele, guardar o resultado e manter tudo rodando. Antes de escolher o modelo, vale estimar o volume de dados por dia e por quanto tempo ele precisa ficar guardado.",
+          "**Processe onde o dado nasce, sempre que der.** O mesmo raciocínio de mandar metadados em vez de vídeo vale para um app: resumir, filtrar ou comprimir no cliente ou no servidor mais próximo reduz banda e armazenamento.",
+          "**Custo contínuo pesa mais que custo inicial.** Banda, armazenamento e inferência são cobrados todo mês e crescem com o uso. Um protótipo barato pode virar uma conta cara quando o número de usuários sobe.",
+          "**Contratos de nuvem são tetos, não preços.** Isso vale também para nós: o plano gratuito ou o limite do cartão não dizem quanto o sistema vai custar de verdade. Quem diz é o uso medido.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Eu sinto isso numa escala bem menor. A infraestrutura dos meus projetos roda em VPS do plano gratuito da Oracle Cloud, e já aprendi que gratuito não significa sem custo: em setembro de 2026 uma das máquinas foi recolhida pela Oracle por ociosidade, e relançar esbarrou em falta de capacidade na região. Escrevi sobre isso no post sobre [manter uma VPS no plano gratuito](https://brunokobi.tech/blog/oracle-vps-free-tier). E no painel de [notícias de IA](https://brunokobi.tech/blog/noticias-ia-tempo-real-54-fontes) a decisão de onde processar (no navegador de cada visitante ou numa tarefa agendada no servidor) muda o custo e o tempo de carga mais do que qualquer ajuste no código.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A escala é o verdadeiro teste de qualquer sistema. Se você já precisou cortar custo de nuvem ou otimizar banco em produção, me conte no [LinkedIn](https://www.linkedin.com/in/brunokobi/) qual foi o maior gargalo.",
+      },
+    ],
+  },
+  {
+    slug: "noticias-ia-tempo-real-54-fontes",
+    title: "Notícias de IA em tempo real: como juntei 54 feeds, filtrei o ruído e traduzi para o português",
+    date: "2026-12-04",
+    tags: ["React", "RSS", "Netlify Functions", "Segurança", "IA"],
+    excerpt:
+      "Como construí o painel de notícias de IA do site: 54 feeds RSS de pesquisa, indústria e portais brasileiros, um proxy com allowlist, filtro de spam, nota de importância e tradução automática dos títulos. Com os números reais e o que ainda quebra.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "Quem trabalha com IA conhece a sensação: basta ficar uma semana sem acompanhar e já saiu modelo novo, framework novo de agentes e uma pilha de papers. Eu fazia esse acompanhamento pulando de site em site, quase todos em inglês, e isso comia um tempo que eu não tinha. Então resolvi o meu próprio problema e construí o [painel de notícias de IA](https://brunokobi.tech/news) deste site. Este post conta como ele funciona por dentro, com os números do código e os problemas que ainda aparecem.",
+      },
+      { type: "heading", level: 2, text: "Resumo" },
+      {
+        type: "list",
+        items: [
+          "**54 feeds RSS** em 6 categorias: pesquisa e ciência, pesquisa asiática, modelos e ferramentas, engenharia, Brasil e indústria.",
+          "Os feeds passam por uma **Netlify Function** que funciona como proxy, só para os domínios da lista (allowlist).",
+          "Cada artigo passa por **filtro de spam**, corte de data e, nas fontes que falam de tudo, um filtro de relevância com 96 palavras-chave de IA e desenvolvimento.",
+          "Uma **nota de importância** combina o peso da fonte, a idade do artigo e palavras do título.",
+          "Os títulos das fontes estrangeiras são **traduzidos para o português**; o clique leva sempre ao artigo original.",
+        ],
+      },
+      { type: "heading", level: 2, text: "De 7 para 54 fontes" },
+      {
+        type: "paragraph",
+        text:
+          "A primeira versão, em 12 de junho de 2026, era só uma gaveta lateral com 7 feeds: The Verge, TechCrunch, Wired, MIT Technology Review, SWEN.AI, AINEWS e Exame IA. Cinco dias depois ela virou uma página própria, com carrossel e seções por categoria. No dia 18 de junho passei para 30 feeds, incluindo blogs de laboratórios e universidades, e já tive que tirar alguns que respondiam 403 ou nem respondiam. No dia 26 entraram ETH Zurich, TUM, IEEE TV, ChinAI, SCMP Tech e o Reuters Institute; o INRIA ficou de fora porque bloqueava todas as URLs que tentei. Hoje são 54.",
+      },
+      {
+        type: "image",
+        src: "/blog/noticias-ia-tempo-real/fontes.webp",
+        alt: "Janela Fontes de Feed do painel de notícias, com 54 feeds ativos agrupados por categoria e o endereço RSS de cada um",
+        caption: "O botão de interrogação no topo do painel abre a lista de todas as fontes, com o endereço de cada feed.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "As categorias ficaram assim: **Pesquisa & Ciência** (14 fontes, como MIT News, Google Research, BAIR, DeepMind, arXiv, Stanford AI e Apple ML), **Pesquisa Asiática & China** (5, como Synced, AI Singapore e RIKEN AIP), **Modelos & Ferramentas** (6, como Hugging Face, LangChain e TensorFlow), **Engenharia & Dev** (5, como Pragmatic Engineer, Martin Fowler, Netflix Tech, n8n e Supabase), **Brasil** (10, como Tecnoblog, TabNews, MIT Tech Review Brasil, Exame IA, NeoFeed e Olhar Digital) e **Indústria & Tech** (14, como OpenAI, NVIDIA, TechCrunch, The Verge, Wired e MarkTechPost).",
+      },
+      { type: "heading", level: 2, text: "Por que um proxy" },
+      {
+        type: "paragraph",
+        text:
+          "O navegador não deixa uma página ler o RSS de outro domínio se esse domínio não liberar CORS, e quase nenhum feed libera. A saída foi uma Netlify Function pequena: o front pede `/.netlify/functions/news?url=<feed>`, a function busca o XML no servidor, com timeout de 8 segundos, e devolve com CORS liberado e cache de 5 minutos.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Só que a primeira versão dessa function aceitava **qualquer URL**. Percebi isso numa revisão de segurança em 13 de setembro: do jeito que estava, qualquer pessoa podia usar meu servidor para buscar qualquer endereço da internet e devolver o conteúdo com CORS aberto. É o clássico SSRF, ou um relay anônimo de graça. A correção foi montar a allowlist a partir da própria lista de feeds:",
+      },
+      {
+        type: "code",
+        language: "ts",
+        code: "const ALLOWED_HOSTS = new Set(FEEDS.map((f) => new URL(f.url).hostname.toLowerCase()));\n\nif (parsed.protocol !== \"https:\" || !ALLOWED_HOSTS.has(parsed.hostname.toLowerCase())) {\n  return { statusCode: 403, body: JSON.stringify({ error: \"Host not allowed\" }) };\n}",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Como a allowlist vem da mesma constante que alimenta a página, não tem como esquecer de atualizar uma das duas quando entra fonte nova. Cada chamada da function também gera um span de OpenTelemetry com o feed, o status HTTP e o tamanho da resposta, o que ajuda a descobrir qual fonte está falhando.",
+      },
+      { type: "heading", level: 2, text: "Lendo 54 feeds sem travar" },
+      {
+        type: "paragraph",
+        text:
+          "O front dispara as 54 buscas em paralelo com `Promise.allSettled`, com timeout de 10 segundos por feed. O `allSettled` é o detalhe que importa: com `Promise.all`, um único feed fora do ar derrubaria a página inteira. Assim, o que falhar simplesmente não entra.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O XML é lido com o `DOMParser` do próprio navegador, que entende tanto RSS (`<item>`) quanto Atom (`<entry>`). De cada feed eu pego os 8 itens mais recentes, ou seja, no máximo 432 artigos por carga. A parte mais chata foi a imagem: cada site coloca a sua num lugar diferente. O código procura em ordem `media:thumbnail`, `media:content`, `enclosure` do tipo imagem, a primeira `<img>` dentro da descrição e, por fim, qualquer URL que termine em .jpg, .png, .gif ou .webp.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "As descrições também vêm sujas. Alguns portais brasileiros colocam aviso jurídico no começo do resumo (\"Este trecho é parte de conteúdo que pode ser compartilhado...\") e blogs em WordPress terminam com \"The post ... appeared first on ...\". Uma lista de expressões regulares remove esses trechos, e a descrição é cortada em 180 caracteres.",
+      },
+      { type: "heading", level: 2, text: "Filtrando o ruído" },
+      {
+        type: "paragraph",
+        text:
+          "Três filtros decidem o que aparece:",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Spam:** 88 termos que indicam promoção ou review de produto (\"cupom\", \"menor preço\", \"vale a pena comprar\", \"unboxing\", \"primeiras impressões\"...). Portal de tecnologia publica muita oferta de celular, e isso não é notícia de IA.",
+          "**Data:** nada publicado antes de 2025 entra, porque alguns feeds de universidade devolvem itens antigos.",
+          "**Relevância:** 13 fontes falam de tudo (Tecnoblog, Olhar Digital, NeoFeed, ETH Zurich, TUM...). Para elas, o título ou a descrição precisa ter pelo menos uma de 96 palavras-chave de IA e desenvolvimento, em português e inglês, como \"machine learning\", \"modelo de linguagem\", \"agente de ia\" ou \"llm\". As fontes especializadas passam sem esse filtro.",
+        ],
+      },
+      { type: "heading", level: 2, text: "A nota de importância" },
+      {
+        type: "paragraph",
+        text:
+          "A ordenação padrão não é por data, é por importância. A nota soma o peso da fonte (laboratórios e universidades pesam mais), um bônus de recência que vai de +40 para menos de 2 horas até zero depois de 4 dias, pontos por palavras do título (+18 para termos como \"regulation\", \"acquisition\" ou \"reasoning model\", +10 e +4 para termos menos fortes) e +6 se o artigo tem imagem. A partir de 65 pontos o card ganha o selo URGENTE, a partir de 45 DESTAQUE e a partir de 28 RELEVANTE. Quem preferir pode trocar para ordem de data no botão do topo.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O carrossel do topo tem uma nota própria. Ele só aceita artigos com imagem e dos últimos 7 dias, dá até +55 por recência, +22 por palavra de lançamento (\"launch\", \"lança\", \"announces\"...) e +14 por empresa ou modelo em evidência. Essas duas últimas têm limite de duas ocorrências cada, porque sem o limite um título cheio de nomes de empresa dominava a capa. Os 6 melhores giram a cada 5,5 segundos.",
+      },
+      { type: "heading", level: 2, text: "A tradução" },
+      {
+        type: "paragraph",
+        text:
+          "Os títulos das fontes estrangeiras são traduzidos para o português pelo serviço público do Google Tradutor, em lotes de 5 chamadas em paralelo, com timeout de 3 segundos e cache durante a sessão. Se a tradução falhar, o título fica no original, nunca em branco. Para não estourar o tempo de carga, a tradução tem prioridade: os 8 candidatos ao carrossel são traduzidos primeiro, inclusive a descrição, e depois até 80 títulos dos demais. O texto completo do artigo não é traduzido nem copiado: o card mostra título e resumo curto, e o clique leva ao site original da fonte.",
+      },
+      { type: "heading", level: 2, text: "O que ainda quebra" },
+      {
+        type: "paragraph",
+        text:
+          "Feed RSS é infraestrutura dos outros, e ela muda sem avisar. Numa carga que fiz em 4 de dezembro de 2026, enquanto escrevia este post, 9 dos 54 feeds falharam: quatro responderam 404 (o endereço do feed mudou), dois deram erro 500 no servidor de origem, um 502, um 403 (o site passou a bloquear o acesso) e um 429 (limite de requisições). A página continuou funcionando por causa do `allSettled`, mas essas fontes ficaram de fora sem ninguém perceber.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O outro problema é o tempo da primeira carga. Hoje a página só mostra os artigos depois que a primeira leva de traduções termina, e nesse mesmo teste isso passou de 25 segundos. Os próximos passos são claros:",
+      },
+      {
+        type: "list",
+        items: [
+          "Mostrar os artigos no original assim que os feeds chegam e trocar pelo título traduzido conforme a tradução termina.",
+          "Mover a busca e a tradução para uma tarefa agendada no servidor, que grava o resultado pronto, em vez de cada visitante refazer 54 buscas.",
+          "Monitorar os feeds na [página de status](https://status.brunokobi.tech) da minha infraestrutura, para saber no dia em que uma fonte quebra, e não meses depois.",
+        ],
+      },
+      { type: "heading", level: 2, text: "Por que a página não é indexada" },
+      {
+        type: "paragraph",
+        text:
+          "O painel tem a tag `noindex`: ele não aparece no Google de propósito. O conteúdo ali é de terceiros, com título e resumo de cada fonte, e não faz sentido competir na busca com os próprios autores. O que é meu é o código e as decisões, e isso está neste post. O painel é uma ferramenta para usar, e o link dele está no menu do site.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "A lógica de leitura do RSS, os filtros e as notas têm 23 testes automatizados (Vitest), que rodam a cada deploy. Se você sente falta de alguma fonte importante de IA ou de engenharia, me mande pelo [LinkedIn](https://www.linkedin.com/in/brunokobi/).",
+      },
+    ],
+  },
+  {
     slug: "loterias-ia-machine-learning",
     title: "Loterias IA: dá para prever a Mega-Sena com Machine Learning?",
     date: "2026-12-04",

@@ -98,6 +98,9 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `menace-caixas-de-fosforo` | 04/12/2026 | MENACE (Donald Michie, 1961) recriado em Python: 304 caixas confirmadas, curva de aprendizado e a regra da caixa vazia que trava (gráfico e `menace.py` em `public/blog/menace-caixas-de-fosforo/`) |
+| `project-maven-custo-infra-ia` | 04/12/2026 | Project Maven: custo de IA em borda, satélite e nuvem (JWCC, contrato da Palantir) e lições para sistemas comuns (ilustração em `public/blog/project-maven-custo-infra/`) |
+| `noticias-ia-tempo-real-54-fontes` | 04/12/2026 | Como funciona o /news: 54 feeds, proxy com allowlist, filtros, nota de importância, tradução e os feeds que falham (print das fontes em `public/blog/noticias-ia-tempo-real/`) |
 | `loterias-ia-machine-learning` | 04/12/2026 | Loterias IA: Mega-Sena e Loteca com Machine Learning, validação contra o acaso e resultado honesto (prints do site em `public/blog/loterias-ia/`) |
 | `hin-empresas-grafos-heterogeneos` | 04/12/2026 | HIN Empresas: grafo heterogêneo da rede de sócios, GNN (HGT) contra XGBoost e GraphSAGE, preprint no Zenodo e revisão posterior (figuras em `public/blog/hin-empresas/`) |
 | `bpf-check-auditorias-sanitarias` | 04/12/2026 | BPF Check: app de auditoria sanitária offline, TCC da Rafaela no Ifes (imagens em `public/blog/bpf-check/`) |
