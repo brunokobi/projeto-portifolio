@@ -22,6 +22,147 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "jarvis-rosto-de-robo-canvas",
+    title: "O JARVIS ganhou um rosto: olhos, boca e reações desenhados em canvas",
+    date: "2026-12-06",
+    tags: ["React", "Canvas", "Web Audio API", "TypeScript", "UX"],
+    excerpt:
+      "Troquei o núcleo animado do JARVIS por um rosto de robô desenhado em canvas: olhos que piscam e seguem o mouse, boca que vira equalizador com o espectro real da voz, reações ao que você escreve, cochilo, cócegas e um robô que fica bravo se você exagerar.",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "O JARVIS, o assistente do meu portfólio, já ouvia com o Whisper e falava com o Piper (contei isso no post [Dando voz ao JARVIS](/blog/jarvis-whisper-piper)). Visualmente, porém, ele era um núcleo circular que pulsava. Funcionava, mas não tinha personalidade. Desenhei um rosto de robô para ele: um visor escuro com dois olhos verdes, uma boca e uma antena. O rosto aparece no topo do chat, no avatar das mensagens e agora também no botão flutuante que abre o chat em todas as páginas.",
+      },
+      {
+        type: "image",
+        src: "/blog/jarvis-rosto/expressoes.webp",
+        alt: "Doze expressões do rosto do JARVIS num visor verde: repouso, ouvindo, pensando, falando, coração, piscadinha, choro, furacão, disco voador, bravo, cochilando e cócegas",
+        caption: "Os quatro estados do chat na primeira linha e as reações na segunda e terceira.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Resumo",
+      },
+      {
+        type: "list",
+        items: ["**Canvas 2D** com `requestAnimationFrame`, sem biblioteca de animação e sem imagem.", "**Quatro estados**: em repouso sorri e segue o mouse, ouvindo arregala os olhos, pensando olha para cima com reticências e falando vira um equalizador.", "**A boca falando usa o espectro real da voz** do Piper, lido por um `AnalyserNode` da Web Audio API.", "**Seis reações** disparadas pelo que você escreve e pelo que ele responde: coração, piscadinha, choro, furacão, disco voador e bravo.", "**Cochila** depois de 2 minutos sem ninguém mexer e **ri de cócegas** quando o mouse passa por cima. Se você exagerar, fica bravo.", "Toda a lógica de expressão fica num arquivo de **funções puras com testes**; o componente só desenha."],
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Por que canvas e não SVG ou CSS",
+      },
+      {
+        type: "paragraph",
+        text: "O rosto muda a cada quadro: os olhos acompanham o ponteiro com suavização, as barras da boca seguem o áudio, o rosto treme quando ri. Com SVG ou CSS, cada uma dessas mudanças passaria pelo React e pelo DOM. No canvas, um único laço de `requestAnimationFrame` lê o estado atual e redesenha tudo. O que muda com frequência (estado, reação, cochilo, posição do mouse) fica em `refs`, e não em estado do React. Assim, uma troca de expressão não reinicia o laço nem recria o canvas.",
+      },
+      {
+        type: "paragraph",
+        text: "Duas armadilhas apareceram no caminho. A primeira foi a nitidez: em telas com `devicePixelRatio` maior que 1, o canvas precisa ter o tamanho interno multiplicado e a transformação reaplicada a cada quadro (`ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`), senão o tremido das cócegas acumula deslocamento. A segunda foi acessibilidade: quem ativa `prefers-reduced-motion` no sistema continua vendo as expressões, só que paradas: sem tremido, sem o olhar seguindo o mouse e com o disco voador parado no meio do visor em vez de cruzar a tela.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Separar o que decidir do que desenhar",
+      },
+      {
+        type: "paragraph",
+        text: "Testar um canvas é chato: o jsdom não desenha nada. Por isso dividi em dois arquivos. O `robotFace.ts` só tem funções puras que respondem perguntas como \"qual a abertura do olho neste instante?\" ou \"essa resposta merece qual reação?\". O `RobotFace.tsx` chama essas funções e desenha o resultado. A piscada, por exemplo, é uma função do tempo: a cada 4,2 segundos o olho fecha e abre em 0,16 segundo.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        code: "const BLINK_PERIOD = 4.2;\nconst BLINK_LENGTH = 0.16;\n\nexport function blinkOpenness(t: number): number {\n  const phase = t % BLINK_PERIOD;\n  if (phase >= BLINK_LENGTH) return 1;\n  const half = BLINK_LENGTH / 2;\n  return Math.max(0.08, Math.abs(phase - half) / half);\n}",
+      },
+      {
+        type: "paragraph",
+        text: "Cada estado do chat vira um conjunto de parâmetros (abertura e tamanho dos olhos, para onde olham, formato e abertura da boca), e o desenho só interpreta esses números. Isso deixou os testes simples: verifico que ouvindo a boca vira um \"o\", que pensando os olhos sobem e que, em repouso, o olhar acompanha o ponteiro sem sair do visor.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "A boca que fala com a voz de verdade",
+      },
+      {
+        type: "paragraph",
+        text: "Quando o JARVIS fala, a boca vira um equalizador de 7 barras. A altura de cada barra vem do espectro do áudio que está tocando: o player do Piper passa pelo `AnalyserNode` (com `fftSize` 64), e cada quadro lê as frequências. As barras do centro pegam as faixas mais graves, onde está a maior parte da energia da voz, e as das pontas ficam um pouco mais baixas, para a boca ter formato de boca e não de gráfico. Quando a voz é a do navegador, que não expõe o sinal de áudio, as barras são animadas sem o espectro.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        code: "export function mouthBars(spectrum: ArrayLike<number>, count: number): number[] {\n  const out: number[] = [];\n  const center = (count - 1) / 2;\n  for (let i = 0; i < count; i++) {\n    const bin = 1 + Math.round(Math.abs(i - center) * 2);\n    const v = (spectrum[bin] ?? 0) / 255;\n    const shape = 1 - (Math.abs(i - center) / (center + 1)) * 0.5;\n    out.push(Math.min(1, v * shape));\n  }\n  return out;\n}",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Reações: o que você escreve muda a cara dele",
+      },
+      {
+        type: "paragraph",
+        text: "As reações são expressões curtas que entram por cima do estado e somem sozinhas depois de 1,4 a 3,6 segundos. Elas vêm de expressões regulares simples, sem chamar modelo nenhum:",
+      },
+      {
+        type: "list",
+        items: ["**Coração**: quando você elogia (\"valeu\", \"gostei\", \"muito bom\", \"parabéns\"...). Os olhos viram corações e um coração sobe pelo visor.", "**Furacão**: quando a conversa fala de furacão, ciclone ou tufão. Os olhos viram espirais girando, uma piada com a camada de furacões do globo da home.", "**Disco voador**: quando aparece OVNI, alienígena ou 👽. Um disco cruza o visor com o feixe de luz. Ele também passa sozinho a cada 1 a 2 minutos com o chat parado.", "**Choro**: quando a resposta é um erro (\"Desculpe, ocorreu um erro...\"). Sobrancelhas tristes e uma lágrima azul.", "**Piscadinha**: quando a resposta tem 😉 ou risada, e às vezes (20% das vezes) em respostas curtas, para não ficar previsível."],
+      },
+      {
+        type: "paragraph",
+        text: "Uma regra evita que ele fique repetitivo: a mesma reação não aparece duas vezes seguidas. A exceção é o choro, porque ele avisa de um erro, e esconder o segundo erro seria pior.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        code: "export function nextReaction(candidate: Reaction | null, last: Reaction | null): Reaction | null {\n  if (!candidate) return null;\n  if (candidate === last && candidate !== 'cry') return null;\n  return candidate;\n}",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Cochilo, cócegas e mau humor",
+      },
+      {
+        type: "paragraph",
+        text: "Depois de 2 minutos sem movimento do mouse, tecla ou toque, o JARVIS fecha os olhos, solta uns \"z\" e o status do chat muda para \"Cochilando... mexa o mouse\". Qualquer movimento acorda.",
+      },
+      {
+        type: "paragraph",
+        text: "Passar o mouse por cima do rosto faz cócegas: os olhos viram \">\" e \"<\", a boca abre numa risada e o rosto treme. Se o mouse ficou pelo menos 300 ms em cima, ele solta um coração quando você sai. Mas cócegas demais irritam: se o mouse fica parado em cima por 4 segundos, ou se você faz cócegas 4 vezes em 20 segundos, ele fica bravo. Os olhos ficam vermelhos, as sobrancelhas descem, a boca vira um zigue-zague e sai fumaça da antena. Quando você tira o mouse, em vez do coração, ele fica emburrado por uns segundos.",
+      },
+      {
+        type: "code",
+        language: "ts",
+        code: "export const ANGRY_HOVER_MS = 4000;\nexport const ANGRY_TICKLES = 4;\nexport const ANGRY_WINDOW_MS = 20_000;\n\nexport function tickleMood(starts: number[], now: number, hoverMs: number): TickleMood {\n  if (hoverMs >= ANGRY_HOVER_MS) return 'angry';\n  const recent = starts.filter((t) => now - t <= ANGRY_WINDOW_MS).length;\n  return recent >= ANGRY_TICKLES ? 'angry' : 'laugh';\n}",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Onde o rosto aparece",
+      },
+      {
+        type: "list",
+        items: ["**No topo do chat**, em tamanho grande, com todos os estados e reações.", "**No avatar das mensagens** do JARVIS, numa versão em SVG estática, que é mais leve e não precisa de animação em cada mensagem.", "**No botão flutuante** do canto da tela, que abre o chat em qualquer página. Ali ele fica em repouso: pisca, acompanha o mouse e também ri de cócegas."],
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Testes",
+      },
+      {
+        type: "paragraph",
+        text: "As funções puras têm testes de unidade (piscada, bocas, olhar, barras do equalizador, gatilhos das reações, cócegas e mau humor). No componente do chat, os testes conferem pelo atributo `data-*` do canvas que um elogio vira coração, que uma falha no envio vira choro, que ele cochila depois de 2 minutos (com timers falsos do Vitest) e acorda com o mouse, e que quatro cócegas seguidas deixam ele bravo. O projeto está com 241 testes passando.",
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Conclusão",
+      },
+      {
+        type: "paragraph",
+        text: "Nada disso muda o que o JARVIS responde: ele continua sendo o mesmo agente no n8n. Mas a conversa ficou menos fria. Ele reage ao elogio, fica sem graça quando dá erro e reclama se você exagera nas cócegas. Abra o [chat](/chat) e teste: pergunte se tem algum furacão ativo, ou só passe o mouse por cima dele algumas vezes seguidas.",
+      },
+    ],
+  },
+  {
     slug: "git-readme-studio-cards-svg-github",
     title: "Git README Studio BK: cards SVG animados para o perfil do GitHub, sem script e sem login",
     date: "2026-12-06",

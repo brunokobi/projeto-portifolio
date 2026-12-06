@@ -48,7 +48,7 @@ Chat com agente n8n que fala com voz neural (Piper) e ouve pelo microfone (Whisp
 
 ### 📝 Blog Dev
 - `/pages/DevBlog` — posts técnicos em blocos tipados (`posts.ts`), com imagens em `public/blog/`
-- 17 posts (06/12/2026), entre eles JARVIS com voz, dataset da Grande Vitória, Rafanutri, HIN Empresas, BPF Check, SEO numa SPA, o painel /news, MENACE, Project Maven e o Git README Studio BK; a lista completa fica em [COMPONENTS.md](./COMPONENTS.md#posts-existentes)
+- 18 posts (06/12/2026), entre eles JARVIS com voz, o rosto de robô do JARVIS, dataset da Grande Vitória, Rafanutri, HIN Empresas, BPF Check, SEO numa SPA, o painel /news, MENACE, Project Maven e o Git README Studio BK; a lista completa fica em [COMPONENTS.md](./COMPONENTS.md#posts-existentes)
 - Renderizador próprio (sem lib externa); lista em [COMPONENTS.md](./COMPONENTS.md#devblog)
 
 ### 🎨 Design System

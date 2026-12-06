@@ -98,6 +98,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `jarvis-rosto-de-robo-canvas` | 06/12/2026 | Rosto de robô do JARVIS em canvas: estados, boca com o espectro do Piper, reações, cochilo, cócegas e mau humor (imagem em `public/blog/jarvis-rosto/`) |
 | `git-readme-studio-cards-svg-github` | 06/12/2026 | Git README Studio BK: cards SVG para o README do GitHub, regras do proxy camo, contagem só com CSS, modo claro por cor, minijogos e notícias (imagens em `public/blog/git-readme-studio/`) |
 | `menace-caixas-de-fosforo` | 04/12/2026 | MENACE (Donald Michie, 1961) recriado em Python: 304 caixas confirmadas, curva de aprendizado e a regra da caixa vazia que trava (gráfico e `menace.py` em `public/blog/menace-caixas-de-fosforo/`) |
 | `project-maven-custo-infra-ia` | 04/12/2026 | Project Maven: custo de IA em borda, satélite e nuvem (JWCC, contrato da Palantir) e lições para sistemas comuns (ilustração em `public/blog/project-maven-custo-infra/`) |

@@ -77,6 +77,7 @@ const Projects = () => {
           "#WHISPER",
           "#PIPER TTS",
           "#WEB AUDIO API",
+          "#CANVAS",
           "#PROMPT ENGINEERING",
           "#SELF-HOSTED",
         ],

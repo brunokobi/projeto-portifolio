@@ -76,7 +76,7 @@
   "project13t": "Mega-Sena AI — 机器学习",
   "project13d": "教育性机器学习实验，使用梯度提升分类器分析Mega-Sena彩票完整历史记录（2,806次抽奖）。生成带概率评分的组合和统计热图。",
   "project14t": "JARVIS — 語音虛擬助理",
-  "project14d": "這個作品集的助理：用文字或語音回答關於我的經歷、專案和技術的問題。麥克風語音由 Whisper（whisper.cpp）轉寫，回答由 Piper TTS 朗讀，兩者都運行在我自己的 VPS 上。動態核心會顯示真實的語音頻譜，對話可以持續用語音進行，不必點擊。代理運行在自架的 n8n 上，透過 OpenRouter 使用 NVIDIA Nemotron，只根據建置時從網站本身產生的個人檔案回答。",
+  "project14d": "這個作品集的助理：用文字或語音回答關於我的經歷、專案和技術的問題。麥克風語音由 Whisper（whisper.cpp）轉寫，回答由 Piper TTS 朗讀，兩者都運行在我自己的 VPS 上。用 canvas 繪製的機器人臉會眨眼、跟著滑鼠看、隨真實語音頻譜說話，並對對話做出反應（愛心、眨眼、哭泣、打盹和搔癢），對話可以持續用語音進行，不必點擊。代理運行在自架的 n8n 上，透過 OpenRouter 使用 NVIDIA Nemotron，只根據建置時從網站本身產生的個人檔案回答。",
   "project15t": "Frota Realtime RJ — 高性能GPS车队监控",
   "project15d": "通过SPPO API实时追踪里约热内卢+4000辆公交车。Serverless代理将数据压缩70%。requestAnimationFrame插值确保60FPS流畅动画。速度颜色通过MapLibre GL在GPU处理。按缩放级别自动聚类，每辆车保留最近10个位置轨迹。API故障时回退至localStorage并显示数据时效。",
   "project16t": "大维多利亚数据集 — {empresas}家企业、AI与图谱",
