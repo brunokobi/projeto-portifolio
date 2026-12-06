@@ -112,7 +112,7 @@ export async function loadHurricanes(): Promise<Hurricane[]> {
       lon: p.LON,
       windSpeed: typeof p.INTENSITY === "number" ? Math.round(p.INTENSITY * 1.852) : 0, // kt -> km/h
       pressure: p.MSLP || 0,
-      category: typeof p.SS === "number" ? Math.max(0, p.SS) : 0,
+      category: typeof p.SS === "number" && p.SS > 0 ? p.SS : categoryFromKnots(p.INTENSITY ?? 0),
       movement: "",
     }));
 
@@ -143,11 +143,22 @@ export function hurricaneRadius(windSpeed: number): number {
   return (8 + Math.max(0, Math.min(windSpeed / 50, 8)) * 2) * 2 * 0.75;
 }
 
-/** Label da categoria */
-export function hurricaneLabel(category: number): string {
-  if (category >= 5) return "Cat 5";
-  if (category >= 1) return `Cat ${category}`;
-  return "Tropical Storm";
+// O JTWC (Índico, Pacífico Oeste, Hemisfério Sul) não preenche SS: o serviço manda 0
+// até para ciclone de 80 kt. Nesses casos a categoria sai do vento sustentado,
+// pelos limites da escala Saffir-Simpson em nós.
+export function categoryFromKnots(kt: number): number {
+  if (kt >= 137) return 5;
+  if (kt >= 113) return 4;
+  if (kt >= 96) return 3;
+  if (kt >= 83) return 2;
+  if (kt >= 64) return 1;
+  return 0;
+}
+
+/** Label da categoria; abaixo de 63 km/h (34 kt) é depressão, não tempestade */
+export function hurricaneLabel(category: number, windKmh = 63): string {
+  if (category >= 1) return `Categoria ${Math.min(category, 5)}`;
+  return windKmh < 63 ? "Depressão tropical" : "Tempestade tropical";
 }
 
 /** Desenha ícone de furacão no canvas */

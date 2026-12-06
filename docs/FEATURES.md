@@ -121,7 +121,8 @@ Desligadas: aviões (o OpenSky bloqueia CORS) e aurora boreal (removida do globo
 
 - Carregado uma vez quando o globo monta. `HURRICANE_POLL_INTERVAL` existe em `hurricanes.ts`, mas o globo não faz polling.
 - Renderização: espiral colorida pela categoria (`hurricaneColor`) e com raio pelo vento (`hurricaneRadius`), desenhada por `drawHurricaneIcon`.
-- Hover: nome, categoria Saffir-Simpson, velocidade do vento (km/h) e pressão (mb).
+- Hover: nome, categoria Saffir-Simpson (ou depressão/tempestade tropical), velocidade do vento (km/h) e pressão (mb, só quando a agência informa).
+- Categoria: o JTWC (Índico, Pacífico Oeste, Hemisfério Sul) manda `SS=0` mesmo para ciclone forte; nesse caso `categoryFromKnots` calcula a categoria pelo vento (`INTENSITY`, em nós) com os limites da escala. Descoberto em 05/12/2026 com o ciclone Bertrand (80 kt) aparecendo como tempestade tropical.
 - O RSS da NOAA deixou de ser usado em 08/10/2026; a função `noaa.ts` e a regra `/api/noaa/*` foram removidas em 02/11/2026.
 - Teste: `__tests__/hurricanes.test.ts`.
 

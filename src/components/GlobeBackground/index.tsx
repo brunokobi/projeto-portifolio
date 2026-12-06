@@ -26,7 +26,7 @@ import {
 import { loadQuakes, quakeColor, quakeRadius, type Quake } from "./quakes";
 import { loadIssPosition, ISS_POLL_INTERVAL_MS, type IssPosition } from "./iss";
 import { loadVolcanoes, volcanoColor, volcanoRadius, type Volcano } from "./volcanoes";
-import { loadHurricanes, hurricaneColor, hurricaneRadius, drawHurricaneIcon, type Hurricane } from "./hurricanes";
+import { loadHurricanes, hurricaneColor, hurricaneRadius, drawHurricaneIcon, hurricaneLabel, type Hurricane } from "./hurricanes";
 import { loadSatellites, satelliteColor, satelliteLabel, SATELLITE_POLL_INTERVAL_MS, type Satellite } from "./satellites";
 import { fetchCityAqi } from "./cities";
 import { loadWildfires, type Wildfire } from "./hazards";
@@ -711,9 +711,9 @@ const GlobeBackground = () => {
                     const key = `hurricane-${i}`;
                     if (hoveredNameRef.current !== key) {
                       hoveredNameRef.current = key;
-                      const lines: string[] = ["🌀 Furacão"];
+                      const lines: string[] = ["🌀 Ciclone tropical"];
                       if (hp.name) lines.push(`${hp.name}`);
-                      lines.push(`Categoria: ${hp.category}`);
+                      lines.push(hurricaneLabel(hp.category, hp.windSpeed));
                       if (hp.windSpeed) lines.push(`Velocidade: ${hp.windSpeed} km/h`);
                       if (hp.pressure) lines.push(`Pressão: ${hp.pressure} mb`);
                       setHoverInfo({ x: evt.x, y: evt.y, lines });

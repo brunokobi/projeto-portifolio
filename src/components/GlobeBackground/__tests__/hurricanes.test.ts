@@ -4,6 +4,7 @@ import {
   hurricaneColor,
   hurricaneRadius,
   hurricaneLabel,
+  categoryFromKnots,
   drawHurricaneIcon,
 } from "../hurricanes";
 
@@ -82,15 +83,27 @@ describe("hurricanes", () => {
 
   describe("hurricaneLabel", () => {
     it("retorna labels corretos por categoria", () => {
-      expect(hurricaneLabel(0)).toBe("Tropical Storm");
-      expect(hurricaneLabel(1)).toBe("Cat 1");
-      expect(hurricaneLabel(5)).toBe("Cat 5");
+      expect(hurricaneLabel(0)).toBe("Tempestade tropical");
+      expect(hurricaneLabel(0, 46)).toBe("Depressão tropical");
+      expect(hurricaneLabel(1)).toBe("Categoria 1");
+      expect(hurricaneLabel(5)).toBe("Categoria 5");
     });
   });
 
   describe("drawHurricaneIcon", () => {
     it("função exportada sem erros de compilação", () => {
       expect(typeof drawHurricaneIcon).toBe("function");
+    });
+  });
+  describe("categoryFromKnots", () => {
+    it("usa os limites Saffir-Simpson em nós (JTWC manda SS=0 até para 80 kt)", () => {
+      expect(categoryFromKnots(45)).toBe(0);
+      expect(categoryFromKnots(64)).toBe(1);
+      expect(categoryFromKnots(80)).toBe(1);
+      expect(categoryFromKnots(85)).toBe(2);
+      expect(categoryFromKnots(100)).toBe(3);
+      expect(categoryFromKnots(120)).toBe(4);
+      expect(categoryFromKnots(140)).toBe(5);
     });
   });
 });
