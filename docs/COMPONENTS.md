@@ -183,7 +183,7 @@ DevBlog copia esse design:
 
 - Sem props; controla abertura com `useDisclosure`
 - Renderizado em `App.tsx` em todas as páginas, exceto `/news`; fica oculto em `/chat`, onde o chat já está aberto na página
-- No celular tem 48px e fica a 12px da borda, logo acima do menu; o ícone vem de `/int-icon.png` do próprio site
+- No celular tem 48px e fica a 12px da borda, logo acima do menu; o ícone é o rosto animado do JARVIS (`RobotFace` em repouso, 30px): pisca, segue o mouse e ri de cócegas no hover
 - O `ChatWidget` também é usado standalone na rota `/chat` (`src/pages/Chat.tsx`)
 - Escuta o evento `jarvis:open` em `window` (disparado por `openJarvisChat()`, `ChatButton/openJarvisChat.ts`) e abre a gaveta; é o que o item JARVIS do menu usa
 

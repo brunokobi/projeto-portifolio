@@ -2,6 +2,7 @@ import { IconButton, Drawer, DrawerBody, DrawerOverlay, DrawerContent, DrawerClo
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ChatWidget } from '../ChatWidget';
+import { RobotFace } from '../ChatWidget/RobotFace';
 import { OPEN_JARVIS_EVENT } from './openJarvisChat';
 
 const GREEN = '#42c920';
@@ -25,7 +26,7 @@ export function ChatButton() {
       {/* Botão Flutuante */}
       <IconButton
         aria-label="Abrir chat"
-        icon={<img src="/int-icon.png" alt="" style={{ width: '24px', height: '24px' }} />}
+        icon={<RobotFace state="idle" size={30} />}
         onClick={onOpen}
         display={onChatPage ? 'none' : 'inline-flex'}
         position="fixed"
@@ -47,7 +48,7 @@ export function ChatButton() {
           transform: 'scale(0.95)',
         }}
         transition="all 0.3s ease"
-        title="Abrir chat com IA"
+        title="Abrir o chat com o JARVIS"
       />
 
       {/* Modal do Chat */}
