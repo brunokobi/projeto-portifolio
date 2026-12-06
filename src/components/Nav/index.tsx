@@ -37,7 +37,7 @@ import { MdOutlineNewspaper, MdBusiness, MdOutlineMonitorHeart, MdOutlinePrivacy
 import { RiAliensFill, RiRobotLine } from "react-icons/ri";
 import { IoMdRocket } from "react-icons/io";
 import { BiCube } from "react-icons/bi";
-import { FaBlog } from "react-icons/fa";
+import { FaBlog, FaRegIdCard } from "react-icons/fa";
 import { FiChevronUp, FiMoreHorizontal } from "react-icons/fi";
 import { openJarvisChat } from "../ChatButton/openJarvisChat";
 
@@ -273,6 +273,7 @@ const Nav = () => {
     { label: "Portfolio 3D", url: "https://brunokobi3d.netlify.app", icon: BiCube },
     { label: "Empresas GV", url: "https://empresas.brunokobi.tech/", icon: MdBusiness },
     { label: "Status dos serviços", url: "https://status.brunokobi.tech/", icon: MdOutlineMonitorHeart },
+    { label: "Git README Studio BK", url: "https://readme.brunokobi.tech/", icon: FaRegIdCard },
     { label: intl.formatMessage({ id: "linkedin" }), url: "https://www.linkedin.com/in/brunokobi/", icon: AiOutlineLinkedin },
     { label: intl.formatMessage({ id: "github" }), url: "https://github.com/brunokobi", icon: AiOutlineGithub },
     { label: "Privacidade", url: "/privacidade", icon: MdOutlinePrivacyTip },
