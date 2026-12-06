@@ -5,7 +5,8 @@ import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 import { useWhisperRecorder } from '../../hooks/useWhisperRecorder';
 import { stopSpeech } from '../../utils/textToSpeech';
 import { generateGreeting } from '../../utils/generateGreeting';
-import { JarvisCore, type JarvisState } from './JarvisCore';
+import { RobotAvatar, RobotFace } from './RobotFace';
+import type { JarvisState } from './robotFace';
 import { formatMessage } from './formatMessage';
 import { SUGGESTIONS } from './suggestions';
 import styles from './ChatWidget.module.css';
@@ -156,7 +157,7 @@ export function ChatWidget() {
       overflow="hidden"
     >
       <HStack px={4} py={3} spacing={3} borderBottom="1px solid rgba(66, 201, 32, 0.2)" bg="rgba(66, 201, 32, 0.05)">
-        <JarvisCore state={coreState} size={56} />
+        <RobotFace state={coreState} size={56} />
         <Box minW={0}>
           <Text fontSize="lg" fontWeight="bold" color={GREEN} lineHeight={1.2} letterSpacing="0.08em">
             JARVIS
@@ -172,11 +173,7 @@ export function ChatWidget() {
         {messages.map((msg) => (
           <HStack key={msg.id} justify={msg.role === 'user' ? 'flex-end' : 'flex-start'} w="100%" align="flex-end" spacing={2}>
             {msg.role === 'assistant' && (
-              <img
-                src="https://jetsoftpro.com/wp-content/themes/JSP/img/jetty-and-starships/Jetty-hover.gif"
-                alt="JARVIS"
-                style={{ width: '32px', height: '32px', borderRadius: '50%' }}
-              />
+              <RobotAvatar size={32} />
             )}
             <Box
               maxW="80%"

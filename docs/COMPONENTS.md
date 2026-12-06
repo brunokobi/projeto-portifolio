@@ -159,14 +159,16 @@ DevBlog copia esse design:
 - Testes: `__tests__/ChatWidget.test.tsx` (sugestões, digitando, formatação, microfone) e `__tests__/formatMessage.test.tsx`
 - Detalhes do fluxo: [FEATURES.md](./FEATURES.md#-chat-ia-n8n)
 
-## `JarvisCore`
-**Arquivo:** `src/components/ChatWidget/JarvisCore.tsx`  
-**Responsabilidade:** núcleo animado em canvas exibido no cabeçalho do `ChatWidget`
+## `RobotFace` e `RobotAvatar`
+**Arquivos:** `src/components/ChatWidget/RobotFace.tsx` (desenho), `src/components/ChatWidget/robotFace.ts` (expressões, testadas em `__tests__/robotFace.test.ts`)  
+**Responsabilidade:** rosto do JARVIS no cabeçalho do `ChatWidget` (substituiu o `JarvisCore` em 06/12/2026) e o avatar das mensagens
 
-- Props: `state: 'idle' | 'thinking' | 'speaking' | 'listening'`, `size?: number` (padrão 72; o widget usa 56)
-- Desenha com `requestAnimationFrame` direto no canvas; o estado atual é lido de um ref, então trocar de estado não reinicia a animação
-- Com a voz do Piper as barras seguem o espectro real (`getPiperAnalyser()` de `piperTts.ts`); com a voz do navegador o espectro é animado
-- Respeita `prefers-reduced-motion`
+- Props: `state: JarvisState` (`'idle' | 'thinking' | 'speaking' | 'listening'`, tipo exportado de `robotFace.ts`), `size?: number` (altura; padrão 56; a largura é 1,3 × a altura)
+- Visor retangular escuro com linhas de varredura, dois olhos em cápsula com brilho, boca e antena, tudo em verde `#42c920`. Desenho próprio, sem copiar personagem de terceiros
+- Expressões (`faceFrame`): `idle` sorri, pisca a cada 4,2 s e os olhos seguem o ponteiro; `listening` olhos maiores e boca em "o"; `thinking` olhos para cima e reticências; `speaking` boca de equalizador com 7 barras
+- Falando com o Piper, as barras seguem o espectro real (`getPiperAnalyser()` + `mouthBars`, mais altas no centro); com a voz do navegador são animadas
+- Desenha com `requestAnimationFrame` direto no canvas, lendo o estado de um ref (trocar de estado não reinicia a animação); respeita `prefers-reduced-motion` (sem piscar, sem seguir o ponteiro)
+- `RobotAvatar`: SVG estático de 32 px usado ao lado das mensagens do JARVIS (antes era um GIF de outro site)
 
 ## `ChatButton`
 **Arquivo:** `src/components/ChatButton/index.tsx`  
@@ -236,7 +238,8 @@ src/
 │   │   └── __tests__/
 │   ├── ChatWidget/
 │   │   ├── index.tsx
-│   │   └── JarvisCore.tsx
+│   │   ├── RobotFace.tsx
+│   │   └── robotFace.ts
 │   ├── WeatherBar/
 │   ├── Nav/
 │   └── ...
