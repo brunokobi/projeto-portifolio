@@ -175,6 +175,20 @@ Desligadas: aviões (o OpenSky bloqueia CORS) e aurora boreal (removida do globo
 
 ---
 
+## 📰 Notícias de IA (`/news`)
+
+**Arquivos:** `src/pages/News/` (página, filtros e notas em `newsFunctions.ts`, feeds e categorias em `newsConstants.ts`), `src/utils/rss.ts` (parse, imagem, limpeza, tradução), `netlify/functions/news.ts` (proxy), `netlify/functions/news-top.ts` + `netlify/lib/newsTop.ts` (top 10 para o Git README Studio)  
+**Status:** ✅ Ativo, fora do índice (`noindex`)
+
+- 54 feeds RSS/Atom em 6 categorias; o navegador busca todos em paralelo (`Promise.allSettled`, timeout de 10 s) pelo proxy `news.ts`, que só aceita hosts de `FEEDS` (allowlist, desde 13/09/2026) e responde com cache de 5 min.
+- Até 8 itens por feed; filtros: 88 termos de spam, nada antes de 2025 e, nas 13 fontes de `MIXED_SOURCES`, pelo menos uma das 96 palavras de IA/dev.
+- Nota de importância (`scoreArticle`) e nota do carrossel (`heroScore`, só com imagem e dos últimos 7 dias); selos URGENTE ≥ 65, DESTAQUE ≥ 45, RELEVANTE ≥ 28.
+- Títulos estrangeiros traduzidos pelo endpoint público do Google Tradutor (lotes de 5, timeout 3 s, cache da sessão); os candidatos ao carrossel vão primeiro.
+- `news-top` aplica os mesmos filtros e a mesma nota no servidor, sem tradução, e devolve o top 10 (no máximo 2 por fonte), com cache de 30 min. Contrato em `API.md`.
+- Problemas conhecidos (04/12/2026): numa carga, 9 dos 54 feeds falharam (404, 403, 429, 500, 502), e a primeira carga passou de 25 s porque a página espera a tradução. Post com os detalhes: `/blog/noticias-ia-tempo-real-54-fontes`.
+
+---
+
 ## 💬 Chat IA (n8n)
 
 **Arquivos:** `src/components/ChatWidget/index.tsx`, `src/components/ChatWidget/JarvisCore.tsx`, `src/components/ChatButton/index.tsx`, `src/hooks/useChatWithAudio.ts`, `src/utils/generateGreeting.ts`, `src/utils/textToSpeech.ts`, `src/utils/jarvisProfile.ts`, `netlify/functions/n8n-chat.ts`  
