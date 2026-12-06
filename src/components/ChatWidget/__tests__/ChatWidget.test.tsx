@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ChakraProvider } from '@chakra-ui/react';
 import { ChatWidget } from '../index';
 import { SUGGESTIONS } from '../suggestions';
@@ -54,6 +54,61 @@ describe('ChatWidget', () => {
 
     await waitFor(() => expect(screen.getByText('dev full stack').tagName).toBe('STRONG'));
     expect(screen.queryByLabelText('JARVIS está digitando')).toBeNull();
+  });
+
+  it('o rosto faz coração com elogio e chora quando a resposta é de erro', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, statusText: 'Bad Gateway' })));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = renderWidget();
+    const face = () => container.querySelector('canvas[data-state]')!;
+
+    fireEvent.change(screen.getByPlaceholderText('Digite sua pergunta...'), { target: { value: 'valeu, muito bom!' } });
+    fireEvent.submit(screen.getByPlaceholderText('Digite sua pergunta...').closest('form')!);
+    expect(face().getAttribute('data-reaction')).toBe('heart');
+
+    await waitFor(() => expect(face().getAttribute('data-reaction')).toBe('cry'));
+  });
+
+  it('ri de cócegas com o mouse em cima do rosto', () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const { container } = renderWidget();
+    const face = container.querySelector('canvas[data-state]')!;
+    fireEvent.pointerEnter(face);
+    expect(face.getAttribute('data-tickled')).toBe('laugh');
+    fireEvent.pointerLeave(face);
+    expect(face.getAttribute('data-tickled')).toBe('false');
+  });
+
+  it('fica bravo com cócegas demais', () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const { container } = renderWidget();
+    const face = container.querySelector('canvas[data-state]')!;
+    for (let k = 0; k < 3; k++) {
+      fireEvent.pointerEnter(face);
+      fireEvent.pointerLeave(face);
+    }
+    fireEvent.pointerEnter(face);
+    expect(face.getAttribute('data-tickled')).toBe('angry');
+  });
+
+  it('cochila depois de 2 minutos parado e acorda com o mouse', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    try {
+      const { container } = renderWidget();
+      const face = () => container.querySelector('canvas[data-state]')!;
+      act(() => {
+        vi.advanceTimersByTime(2 * 60 * 1000 + 5000);
+      });
+      expect(face().getAttribute('data-sleeping')).toBe('true');
+      expect(screen.getByText('Cochilando... mexa o mouse')).toBeInTheDocument();
+      act(() => {
+        window.dispatchEvent(new Event('pointermove'));
+      });
+      expect(face().getAttribute('data-sleeping')).toBe('false');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('esconde o microfone quando o navegador não tem reconhecimento de voz', () => {

@@ -5,8 +5,15 @@ import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 import { useWhisperRecorder } from '../../hooks/useWhisperRecorder';
 import { stopSpeech } from '../../utils/textToSpeech';
 import { generateGreeting } from '../../utils/generateGreeting';
-import { RobotAvatar, RobotFace } from './RobotFace';
-import type { JarvisState } from './robotFace';
+import { RobotAvatar, RobotFace, type FaceReaction } from './RobotFace';
+import {
+  SLEEP_AFTER_MS,
+  nextReaction,
+  reactionForQuestion,
+  reactionForReply,
+  type JarvisState,
+  type Reaction,
+} from './robotFace';
 import { formatMessage } from './formatMessage';
 import { SUGGESTIONS } from './suggestions';
 import styles from './ChatWidget.module.css';
@@ -48,6 +55,17 @@ export function ChatWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [reaction, setReaction] = useState<FaceReaction | null>(null);
+  const [sleeping, setSleeping] = useState(false);
+  const lastReactionRef = useRef<Reaction | null>(null);
+  const lastActivityRef = useRef(Date.now());
+
+  const react = useCallback((candidate: Reaction | null) => {
+    const chosen = nextReaction(candidate, lastReactionRef.current);
+    if (!chosen) return;
+    lastReactionRef.current = chosen;
+    setReaction((prev) => ({ type: chosen, id: (prev?.id ?? 0) + 1 }));
+  }, []);
   // Conversa por voz: se a pergunta veio do microfone, o JARVIS volta a ouvir quando termina de falar.
   const voiceConversationRef = useRef(false);
   const wasSpeakingRef = useRef(false);
@@ -64,6 +82,9 @@ export function ChatWidget() {
       if (!text || isLoading) return;
 
       stopSpeech();
+      lastActivityRef.current = Date.now();
+      setSleeping(false);
+      react(reactionForQuestion(text));
       setInputValue('');
       setMessages((prev) => [...prev, { id: newId(), text, role: 'user', timestamp: new Date() }]);
       setIsLoading(true);
@@ -71,12 +92,13 @@ export function ChatWidget() {
       try {
         const response = await generateAIResponse(text);
         setMessages((prev) => [...prev, { id: newId(), text: response, role: 'assistant', timestamp: new Date() }]);
+        react(reactionForReply(response));
         respondWithAudio(response);
       } finally {
         setIsLoading(false);
       }
     },
-    [isLoading, respondWithAudio]
+    [isLoading, respondWithAudio, react]
   );
 
   const handleVoiceText = useCallback(
@@ -143,6 +165,23 @@ export function ChatWidget() {
         : 'idle';
   const hasUserMessage = messages.some((m) => m.role === 'user');
 
+  // Cochila depois de um tempo sem ninguém mexer; qualquer movimento ou tecla acorda.
+  useEffect(() => {
+    const wake = () => {
+      lastActivityRef.current = Date.now();
+      setSleeping(false);
+    };
+    const events = ['pointermove', 'keydown', 'touchstart'] as const;
+    events.forEach((e) => window.addEventListener(e, wake, { passive: true }));
+    const timer = setInterval(() => {
+      if (Date.now() - lastActivityRef.current >= SLEEP_AFTER_MS) setSleeping(true);
+    }, 5000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, wake));
+      clearInterval(timer);
+    };
+  }, []);
+
   return (
     <Box
       className={styles.chatWidget}
@@ -157,14 +196,20 @@ export function ChatWidget() {
       overflow="hidden"
     >
       <HStack px={4} py={3} spacing={3} borderBottom="1px solid rgba(66, 201, 32, 0.2)" bg="rgba(66, 201, 32, 0.05)">
-        <RobotFace state={coreState} size={56} />
+        <RobotFace state={coreState} size={56} reaction={reaction} sleeping={sleeping && coreState === 'idle'} />
         <Box minW={0}>
           <Text fontSize="lg" fontWeight="bold" color={GREEN} lineHeight={1.2} letterSpacing="0.08em">
             JARVIS
           </Text>
           <HStack spacing={1.5} fontSize="xs" color="whiteAlpha.700" role="status" aria-live="polite">
             <Box w="6px" h="6px" borderRadius="full" bg={GREEN} className={coreState === 'idle' ? undefined : styles.blink} />
-            <Text>{speech.isTranscribing ? 'Transcrevendo...' : STATUS_LABEL[coreState]}</Text>
+            <Text>
+              {speech.isTranscribing
+                ? 'Transcrevendo...'
+                : sleeping && coreState === 'idle'
+                  ? 'Cochilando... mexa o mouse'
+                  : STATUS_LABEL[coreState]}
+            </Text>
           </HStack>
         </Box>
       </HStack>

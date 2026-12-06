@@ -168,6 +168,13 @@ DevBlog copia esse design:
 - Expressões (`faceFrame`): `idle` sorri, pisca a cada 4,2 s e os olhos seguem o ponteiro; `listening` olhos maiores e boca em "o"; `thinking` olhos para cima e reticências; `speaking` boca de equalizador com 7 barras
 - Falando com o Piper, as barras seguem o espectro real (`getPiperAnalyser()` + `mouthBars`, mais altas no centro); com a voz do navegador são animadas
 - Desenha com `requestAnimationFrame` direto no canvas, lendo o estado de um ref (trocar de estado não reinicia a animação); respeita `prefers-reduced-motion` (sem piscar, sem seguir o ponteiro)
+- Reações (`reaction?: { type, id }`; um `id` novo dispara de novo): `wink` (piscadinha, 1,4 s), `heart` (olhos de coração rosa, 2,6 s), `cry` (sobrancelhas tristes, lágrima azul e boca triste, 3,4 s), `hurricane` (olhos em espiral girando, 3,2 s), `ufo` (disco voador cruzando o visor com feixe de luz, 3,6 s) e `angry` (emburrado depois de cócegas demais, 3 s). Falando, a boca continua sendo o equalizador; a reação muda só os olhos
+- Regras em `robotFace.ts`: `reactionForQuestion` (elogio → coração; furacão/ciclone/tufão → espiral; ovni/disco voador/alien/🛸 → disco), `reactionForReply` (erro ou "desculpe" → choro; furacão; disco; emoji ou "haha/kkk" → piscadinha; resposta com menos de 240 caracteres → piscadinha em 20% das vezes) e `nextReaction` (não repete a mesma reação seguida, menos o choro)
+- Sozinho, parado, o disco voador passa pelo visor a cada 1 a 2 minutos
+- Cócegas: com o mouse em cima do rosto (`onPointerEnter`), olhos viram ">" e "<", a boca abre rindo e o rosto treme (`tickleShake`). Ao sair, se o mouse ficou pelo menos `TICKLE_MIN_MS` (300 ms), solta a reação de coração (`reactionAfterTickle`). Na reação de coração, um coraçãozinho rosa sobe do rosto pelo visor
+- Cócegas demais (`tickleMood`): mouse parado em cima por `ANGRY_HOVER_MS` (4 s) ou `ANGRY_TICKLES` (4) entradas em `ANGRY_WINDOW_MS` (20 s) deixam o JARVIS bravo: olhos vermelhos achatados, sobrancelhas franzidas, boca em zigue-zague, fumaça saindo da antena e tremida mais forte. Ao sair bravo, em vez do coração vem a reação `angry` (3 s) e a contagem zera
+- `sleeping`: olhos fechados, boca reta, antena apagada e "z" subindo. O `ChatWidget` liga depois de `SLEEP_AFTER_MS` (2 min) sem mouse, toque ou tecla e mostra "Cochilando... mexa o mouse"; qualquer movimento acorda
+- Atributos `data-state`, `data-reaction`, `data-sleeping` e `data-tickled` (`laugh`, `angry` ou `false`) no canvas (usados nos testes)
 - `RobotAvatar`: SVG estático de 32 px usado ao lado das mensagens do JARVIS (antes era um GIF de outro site)
 
 ## `ChatButton`
