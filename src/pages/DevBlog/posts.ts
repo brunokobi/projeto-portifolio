@@ -22,6 +22,172 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: "git-readme-studio-cards-svg-github",
+    title: "Git README Studio BK: cards SVG animados para o perfil do GitHub, sem script e sem login",
+    date: "2026-12-06",
+    tags: ["FastAPI", "Python", "SVG", "GitHub API", "React"],
+    excerpt:
+      "Como fiz o Git README Studio BK: 12 temas de cards SVG para o README do GitHub, números que sobem contando só com CSS, modo claro gerado por cor, minijogos sobre o calendário de contribuições e as regras que um SVG precisa seguir para passar pelo proxy do GitHub.",
+    blocks: [
+      {
+        type: "paragraph",
+        text:
+          "O README do perfil do GitHub é a primeira coisa que um recrutador ou outro dev vê quando abre o seu perfil. Os cards de estatísticas que existem por aí funcionam, mas são quase todos iguais: um retângulo com números. Eu queria algo com mais personalidade, que parecesse uma tela de jogo ou um painel corporativo, e que qualquer pessoa pudesse usar sem cadastro. Daí saiu o [Git README Studio BK](https://readme.brunokobi.tech): você digita o usuário, escolhe o tema, ajusta as opções e copia uma linha de Markdown. O card passa a se atualizar sozinho.",
+      },
+      {
+        type: "image",
+        src: "/blog/git-readme-studio/temas.webp",
+        alt: "Quatro temas do Git README Studio lado a lado com um perfil de exemplo: terminal Matrix verde, Neon Sunset com avenida ao pôr do sol, janela de RPG azul e dourada e carta holográfica",
+        caption: "Matrix BK, Neon Sunset, Fantasy RPG e War Cards, todos gerados com o mesmo perfil de exemplo.",
+      },
+      { type: "heading", level: 2, text: "Resumo" },
+      {
+        type: "list",
+        items: [
+          "**12 temas**, cada um com layout completo e compacto e versão clara e escura.",
+          "**Minijogo por tema** desenhado sobre o calendário de contribuições, **badges de contato** e **notícias de IA ao vivo**.",
+          "**6 idiomas**: o seletor traduz a interface e todos os textos dentro das imagens.",
+          "**Back-end em FastAPI** (cerca de 13.800 linhas de Python) e **estúdio em React 19, Vite e Tailwind**, num único container Docker.",
+          "**690 testes** automatizados, que passam por todos os temas em todos os modos.",
+          "Tudo **gratuito, sem login e sem token**. Quem não quer depender do meu servidor pode usar a GitHub Action, que gera os SVGs no próprio repositório.",
+        ],
+      },
+      { type: "heading", level: 2, text: "A regra mais importante: o SVG passa pelo proxy do GitHub" },
+      {
+        type: "paragraph",
+        text:
+          "Quando você coloca uma imagem no README, o GitHub não deixa o navegador de quem visita buscar a imagem direto no meu servidor. Ele busca por um proxy próprio, chamado camo, e esse proxy tem regras. Qualquer coisa que execute código ou busque recurso externo é bloqueada ou simplesmente não funciona. Na prática, isso define a arquitetura inteira:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Sem `<script>` e sem `<foreignObject>`.** Toda animação é CSS dentro do próprio SVG.",
+          "**Sem fonte externa.** Nada de Google Fonts: os temas usam fontes que já existem no sistema de quem vê (Segoe UI, Roboto, Arial, Courier New...), com uma família genérica no fim da lista.",
+          "**Avatar embutido em base64.** Um `<image href=\"https://...\">` dentro do SVG não carrega pelo camo, então o servidor baixa o avatar e coloca os bytes dentro do arquivo.",
+          "**Todo texto do usuário passa por escape de XML.** Nome, bio e nome de repositório vêm de fora, e um `<` no lugar errado quebra a imagem ou abre brecha.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Para não depender de lembrar dessas regras, elas viraram teste. Cada tema, em cada modo, é renderizado e conferido contra uma lista de proibições, e existe um teste que usa como nome de exibição `<script>alert(\"x\")</script> & \"Co\"` para garantir que nada passa sem escape:",
+      },
+      {
+        type: "code",
+        language: "python",
+        code: "FORBIDDEN = (\"<script\", \"foreignobject\", \"@import\", \"javascript:\", \"http://\", \"https://fonts\")\n\ndef assert_safe_svg(svg: str) -> ET.Element:\n    root = ET.fromstring(svg)  # quebra se o XML estiver inválido\n    assert root.tag == \"{http://www.w3.org/2000/svg}svg\"\n    lowered = svg.lower().replace(\"http://www.w3.org/2000/svg\", \"\")\n    for bad in FORBIDDEN:\n        assert bad not in lowered, bad\n    return root",
+      },
+      {
+        type: "paragraph",
+        text:
+          "O camo também explica um detalhe: o \"radar de visitante\", que mostra de onde vem quem está vendo o card, só funciona em páginas web comuns, nunca dentro de um README. Como quem busca a imagem é o proxy, o servidor veria sempre o IP do GitHub. O servidor reconhece o camo pelo cabeçalho `User-Agent` e responde com um aviso em vez de uma localização errada. E o IP de quem visita uma página web é usado só para consultar a localização aproximada; ele não é guardado.",
+      },
+      { type: "heading", level: 2, text: "Os dados: GraphQL do GitHub, um pedido por ano numa consulta só" },
+      {
+        type: "paragraph",
+        text:
+          "As estatísticas vêm da API GraphQL v4 do GitHub. O detalhe chato é o total de commits: o campo `contributionsCollection` só aceita um intervalo de até um ano. Fazer um pedido por ano seria lento, então a consulta é montada com um alias para cada ano desde a criação da conta (até 20 anos) e vai numa requisição só:",
+      },
+      {
+        type: "code",
+        language: "python",
+        code: "for year in range(first_year, now.year + 1):\n    start = f\"{year}-01-01T00:00:00Z\"\n    end = f\"{year}-12-31T23:59:59Z\" if year < now.year else now.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n    parts.append(f'y{year}: contributionsCollection(from: \"{start}\", to: \"{end}\") {{ totalCommitContributions }}')\nquery = \"query($login: String!) { user(login: $login) { \" + \" \".join(parts) + \" } }\"\ntotal = sum(block[\"totalCommitContributions\"] for block in data[\"user\"].values())",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Se o GraphQL falhar, o servidor cai para a API REST v3, com números aproximados. Os tokens do servidor ficam num rodízio: se um bate no limite de requisições do GitHub, o próximo é tentado. Por isso quem usa o estúdio não precisa de token próprio.",
+      },
+      { type: "heading", level: 2, text: "Cache e limites" },
+      {
+        type: "paragraph",
+        text:
+          "Um card de perfil popular pode ser pedido muitas vezes por minuto. Três camadas seguram isso:",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Cache de 3 horas por usuário** no servidor, em memória.",
+          "**Um pedido por usuário de cada vez:** se dez requisições do mesmo usuário chegam juntas com o cache vazio, uma trava por usuário (`asyncio.Lock`) faz só a primeira consultar o GitHub, e as outras usam o resultado dela.",
+          "**`Cache-Control` de 2 horas** na resposta, que o camo respeita. Muitas visitas ao seu perfil nem chegam ao meu servidor.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "Para evitar abuso, cada IP pode consultar 20 perfis novos por minuto. O camo fica fora desse limite, porque ele concentra as visitas de todos os READMEs e cairia no limite rapidinho.",
+      },
+      { type: "heading", level: 2, text: "Números que sobem contando, só com CSS" },
+      {
+        type: "paragraph",
+        text:
+          "Uma das coisas que mais dão vida aos cards é ver os números subindo do zero até o valor real quando a imagem carrega. Sem JavaScript, não dá para fazer um contador de verdade. A solução foi um pós-processamento do SVG pronto: cada `<text>` que contém só um número (como `4,821`, `1.3k`, `41.2%` ou `17d`) ganha cópias escondidas com 12%, 30%, 50%, 70% e 86% do valor. Uma animação CSS com `step-end` mostra uma cópia de cada vez, em 1,4 segundo, e no fim fica o valor real. A mesma expressão regular reconhece o prefixo (`$`), os separadores de milhar, as casas decimais e o sufixo (`k`, `M`, `%`, `d`), então a cópia intermediária mantém o formato do número original.",
+      },
+      {
+        type: "paragraph",
+        text:
+          "Quem ativou no sistema a opção de reduzir animações recebe o card já pronto: uma regra `@media (prefers-reduced-motion: reduce)` desliga todas as animações, e como o valor real é a última camada, é ele que aparece.",
+      },
+      { type: "heading", level: 2, text: "Modo claro gerado por cor" },
+      {
+        type: "paragraph",
+        text:
+          "Desenhar cada um dos 12 temas duas vezes, em claro e escuro, seria o dobro de trabalho. Para os 8 temas que nasceram escuros, o modo claro é gerado: cada cor do SVG é convertida para HLS, mantém o tom e tem a luminosidade invertida. Fundo quase preto vira quase branco, texto claro vira escuro, e cores vivas de destaque são escurecidas para continuarem legíveis no fundo branco. Os outros 4 (Candy Pink, Fluent, Material e Minimal) têm as duas versões desenhadas à mão.",
+      },
+      {
+        type: "image",
+        src: "/blog/git-readme-studio/modo-claro.webp",
+        alt: "Seis temas no modo claro: terminal Matrix verde claro, Neon Sunset rosado, RPG em tons claros, Arcade, Tactical Ops em bege e War Cards",
+        caption: "Temas que nasceram escuros, no modo claro (mode=light).",
+      },
+      { type: "heading", level: 2, text: "Minijogos sobre o calendário de contribuições" },
+      {
+        type: "paragraph",
+        text:
+          "O calendário de contribuições do GitHub, aquela grade de quadradinhos verdes, virou tabuleiro. Cada tema tem o seu jogo: cobrinha no Matrix e no Arcade, corrida noturna no Neon Sunset, caça ao tesouro no RPG, jogo da memória no War Cards, drible no Football Card, campo minado no Fluent, quebra-blocos no Material, entre outros. Na cobrinha, por exemplo, a cobra percorre um caminho guloso que passa por todos os dias com contribuição, e cada quadradinho some no momento em que a cabeça passa por ele. Tudo é feito com keyframes CSS calculados no servidor, porque, de novo, não existe JavaScript dentro do README.",
+      },
+      {
+        type: "image",
+        src: "/blog/git-readme-studio/minijogos.webp",
+        alt: "Doze minijogos sobre o calendário de contribuições, um por tema: cobrinha, corrida noturna, caça ao tesouro, protocolo de desarme, duelo da memória, invasão de portal, desafio de drible, caça aos laços, campo minado, quebra-blocos e linha do tempo",
+        caption: "Um minijogo por tema, montados sobre o mesmo calendário de exemplo.",
+      },
+      { type: "heading", level: 2, text: "Notícias de IA dentro do card" },
+      {
+        type: "paragraph",
+        text:
+          "O card de notícias mostra as manchetes de IA mais importantes do momento, no estilo do tema. Elas vêm do meu [painel de notícias](https://brunokobi.tech/blog/noticias-ia-tempo-real-54-fontes), que já junta 54 fontes e dá uma nota de importância para cada artigo. Criei um endpoint no portfólio que devolve as 10 primeiras, com os mesmos filtros do painel. O servidor do estúdio busca essa lista a cada 30 minutos, valida item por item (só aceita links http e https) e guarda a última lista boa: se o feed falhar, o card continua mostrando as notícias anteriores em vez de quebrar.",
+      },
+      { type: "heading", level: 2, text: "Seis idiomas, inclusive dentro das imagens" },
+      {
+        type: "paragraph",
+        text:
+          "O estúdio fala português (padrão), inglês, hindi, mandarim, japonês e alemão. O seletor de idioma traduz a interface e também todo texto desenhado nos cards: rótulos, minijogos, badges, notícias e mensagens de erro. Na URL do card é só o parâmetro `lang`. A parte trabalhosa foi o espaço: \"SEQUÊNCIA\" e \"连续\" ocupam larguras bem diferentes, e o SVG não quebra linha sozinho. O servidor estima a largura de cada texto (caracteres chineses e japoneses contam como dois) e encurta o que não couber. Boa parte dos testes existe só para conferir que nenhum idioma estoura o layout de nenhum tema.",
+      },
+      { type: "heading", level: 2, text: "Para quem não quer depender do meu servidor" },
+      {
+        type: "paragraph",
+        text:
+          "Um serviço gratuito pode sair do ar. Por isso o mesmo gerador funciona pela linha de comando, e o repositório traz uma GitHub Action pronta, com um exemplo de workflow que roda no seu repositório de perfil, gera os SVGs e faz o commit deles. Aí o README aponta para os arquivos do seu próprio repositório. Também dá para hospedar o seu servidor com um `docker compose up`, já que estúdio e API saem numa imagem só.",
+      },
+      { type: "heading", level: 2, text: "Limites" },
+      {
+        type: "list",
+        items: [
+          "Os dados chegam com atraso de até 2 horas, por causa do cache do camo. Para o README de um perfil isso é aceitável, mas um commit não aparece na hora.",
+          "Sem token do GitHub (servidor próprio sem configurar token, por exemplo), o servidor usa a API REST e alguns números são aproximados, como o total de commits.",
+          "O radar de visitante não funciona dentro do README, pelos motivos que expliquei acima.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text:
+          "O código está no [GitHub](https://github.com/brunokobi/git-readme-studio) e o estúdio no ar em [readme.brunokobi.tech](https://readme.brunokobi.tech). Para criar um tema novo, basta escrever um módulo Python com uma classe que herda de `Theme` e registrá-lo: os testes passam a cobrir o tema novo sozinhos.",
+      },
+    ],
+  },
+  {
     slug: "menace-caixas-de-fosforo",
     title: "MENACE: a IA de 1961 feita com 304 caixas de fósforo, recriada em Python",
     date: "2026-12-04",

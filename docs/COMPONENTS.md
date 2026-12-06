@@ -98,6 +98,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `git-readme-studio-cards-svg-github` | 06/12/2026 | Git README Studio BK: cards SVG para o README do GitHub, regras do proxy camo, contagem só com CSS, modo claro por cor, minijogos e notícias (imagens em `public/blog/git-readme-studio/`) |
 | `menace-caixas-de-fosforo` | 04/12/2026 | MENACE (Donald Michie, 1961) recriado em Python: 304 caixas confirmadas, curva de aprendizado e a regra da caixa vazia que trava (gráfico e `menace.py` em `public/blog/menace-caixas-de-fosforo/`) |
 | `project-maven-custo-infra-ia` | 04/12/2026 | Project Maven: custo de IA em borda, satélite e nuvem (JWCC, contrato da Palantir) e lições para sistemas comuns (ilustração em `public/blog/project-maven-custo-infra/`) |
 | `noticias-ia-tempo-real-54-fontes` | 04/12/2026 | Como funciona o /news: 54 feeds, proxy com allowlist, filtros, nota de importância, tradução e os feeds que falham (print das fontes em `public/blog/noticias-ia-tempo-real/`) |
@@ -191,6 +192,8 @@ DevBlog copia esse design:
 ## `Projects`
 **Arquivo:** `src/pages/Projects/index.tsx`  
 **Responsabilidade:** cards dos projetos (`ProjectCard`) e a linha de status da infra (`InfraStatusLine`, link para status.brunokobi.tech) no topo
+
+O print de cada projeto fica numa moldura 16:9 com `objectFit="contain"` (desde 06/12/2026): prints altos ou muito largos aparecem inteiros, sem esticar a altura do card. Prints novos devem sair em 1280×720 (os muito largos foram recortados para 16:9).
 
 - Cada card tem título e descrição nos arquivos de idioma (`projectNt`/`projectNd`), imagem em `src/assets/img/`, demo, código e tags
 - Ordem atual: Dataset Grande Vitória (`project16`), JARVIS (`project14`), Copa Aspirador (`project19`), Tabela ACFDV, Letrinhas Mágicas, Frota Realtime, Arkon, Mega-Sena IA, BPF Check, Portfólio 3D e os projetos da faculdade

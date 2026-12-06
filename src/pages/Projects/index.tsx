@@ -27,6 +27,7 @@ import grandeVitoria from "../../assets/img/grande-vitoria-dashboard.webp";
 import tabelaAcfdv from "../../assets/img/tabela-acfdv.webp";
 import letrinhasMagicas from "../../assets/img/letrinhas-magicas.webp";
 import copaAspirador from "../../assets/img/copa-aspirador.webp";
+import readmeStudio from "../../assets/img/readme-studio.webp";
 
 const Projects = () => {
   const constraintsRef = useRef(null);
@@ -37,6 +38,15 @@ const Projects = () => {
   // Memoriza a lista para não ser recriada a cada renderização
   const projects = useMemo(
     () => [
+      {
+        title: intl.formatMessage({ id: "project20t" }),
+        link: "",
+        img: readmeStudio,
+        demo: "https://readme.brunokobi.tech",
+        description: intl.formatMessage({ id: "project20d" }),
+        tags: ["#FASTAPI", "#PYTHON", "#REACT 19", "#SVG", "#GITHUB GRAPHQL", "#GITHUB ACTIONS", "#DOCKER"],
+        code: "https://github.com/brunokobi/git-readme-studio",
+      },
       {
         title: intl.formatMessage({ id: "project16t" }, datasetValues(intl.locale)),
         link: "",

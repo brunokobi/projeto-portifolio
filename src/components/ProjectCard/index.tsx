@@ -99,7 +99,9 @@ const ProjectCard = ({
             //   scrolling="no"
             //   frameborder="0"
             // />
-            <Image src={img} alt={title} width="100%" height="100%" loading="lazy" />
+            <Box w="100%" aspectRatio={16 / 9} bg="blackAlpha.800">
+              <Image src={img} alt={title} w="100%" h="100%" objectFit="contain" loading="lazy" />
+            </Box>
           )}
         </Flex>
 

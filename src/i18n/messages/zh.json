@@ -87,6 +87,8 @@
   "project18d": "交互式应用，让孩子按键盘学习字母：巨大的动画字母、24只随机出现且带专属音效的小动物、语音朗读（Web Speech API）、视差效果、自动切换的场景和可互动的气球。用心为Benjamim制作，并针对平板使用场景加入快捷键屏蔽功能。",
   "project19t": "Copa Aspirador — 用 Python 打造的掃地機器人足球",
   "project19d": "5 對 5 街機足球，主角是掃地機器人，100% 以 Python（pygame）撰寫，透過 WebAssembly 在瀏覽器中執行。包含 3 幕劇情戰役、俱樂部生涯、可改裝與學技能的機器人模式、會互動的觀眾、球評，以及 128 個用程式繪製的像素風隊徽。",
+  "project20t": "Git README Studio BK — GitHub 個人檔案動畫卡片",
+  "project20d": "免費、免登入的網頁工作室，將 GitHub 個人檔案轉換為 README 用的動畫 SVG 卡片：12 種主題（從 Matrix 終端機、8-bit 街機到 Fluent 與 Material 風格儀表板）、淺色與深色模式、貢獻日曆小遊戲、即時 AI 新聞與 6 種語言。FastAPI 後端含快取、對 GitHub 安全的 SVG，以及不想依賴伺服器時可用的 GitHub Action。",
   "visitas": "访问量",
   "city_san_francisco_desc": "全球创新中心，在风险投资、人工智能和初创企业生态系统方面处于领先地位。谷歌、苹果、Meta和Airbnb的诞生地，这些公司持续塑造着全球科技格局。",
   "city_nova_york_desc": "全球金融之都，华尔街的力量与蓬勃发展的科技生态系统——硅巷相结合。在金融科技创新和人工智能部署方面居于领先地位。",

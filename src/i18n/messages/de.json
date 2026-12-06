@@ -94,6 +94,8 @@
   "project18d": "Interaktive App, mit der Kinder Buchstaben durch Tastendruck lernen: riesiger animierter Buchstabe, 24 zufällig ausgeloste Maskottchen mit eigenem Sound, Sprachausgabe (Web Speech API), Parallax-Effekt, sich automatisch wechselnde Szenerien und interaktive Ballons. Mit Liebe für Benjamim gemacht, mit Tastenkürzel-Sperre für den Einsatz auf Tablets.",
   "project19t": "Copa Aspirador — Saugroboter-Fußball in Python",
   "project19d": "5-gegen-5-Arcade-Fußball mit Saugrobotern, zu 100 % in Python (pygame) geschrieben und per WebAssembly im Browser spielbar. Story-Kampagne in 3 Akten, Vereinskarriere, Roboter-Modus mit Garage und Fähigkeiten, animiertes Publikum, Kommentator und 128 per Code gezeichnete Pixel-Art-Wappen.",
+  "project20t": "Git README Studio BK — Animierte Karten für das GitHub-Profil",
+  "project20d": "Kostenloses Web-Studio ohne Anmeldung, das ein GitHub-Profil in animierte SVG-Karten für die README verwandelt: 12 Themes (vom Matrix-Terminal und 8-Bit-Arcade bis zu Dashboards im Fluent- und Material-Stil), heller und dunkler Modus, Minispiele auf dem Beitragskalender, Live-KI-News und 6 Sprachen. FastAPI-Backend mit Cache, GitHub-sicheres SVG und eine GitHub Action für alle, die nicht vom Server abhängen wollen.",
   "visitas": "BESUCHE",
   "city_san_francisco_desc": "Das weltweite Epizentrum der Innovation, führend in Risikokapital, KI und dem globalen Startup-Ökosystem. Geburtsort von Google, Apple, Meta und Airbnb, die die Technologiewelt bis heute prägen.",
   "city_nova_york_desc": "Globale Finanzhauptstadt, wo die Macht der Wall Street auf ein florierendes Tech-Ökosystem namens Silicon Alley trifft. Führend in Fintech-Innovation und schneller KI-Einführung im Finanzsektor.",
