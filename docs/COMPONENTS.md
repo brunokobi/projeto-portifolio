@@ -185,6 +185,7 @@ DevBlog copia esse design:
 - Sem props; controla abertura com `useDisclosure`
 - Renderizado em `App.tsx` em todas as páginas, exceto `/news`; fica oculto em `/chat`, onde o chat já está aberto na página
 - No celular tem 48px e fica a 12px da borda, logo acima do menu; o ícone é o rosto animado do JARVIS (`RobotFace` em repouso, 30px): pisca, segue o mouse e ri de cócegas no hover
+- Balão "Posso ajudar? 👋" (`hint.ts`): depois de 20 s na mesma página, o botão acena (só sem `prefers-reduced-motion`), o rosto pisca e o balão aparece por 12 s. Uma vez por visitante (`localStorage` `jarvis-hint-seen`); não aparece em `/chat`, com o chat aberto nem para robôs de busca. Clicar no balão abre o chat; eventos `jarvis_hint_shown` e `jarvis_opened_from_hint` no `track`. Textos `jarvis_hint`/`jarvis_hint_close` nos 9 idiomas
 - O `ChatWidget` também é usado standalone na rota `/chat` (`src/pages/Chat.tsx`)
 - Escuta o evento `jarvis:open` em `window` (disparado por `openJarvisChat()`, `ChatButton/openJarvisChat.ts`) e abre a gaveta; é o que o item JARVIS do menu usa
 
