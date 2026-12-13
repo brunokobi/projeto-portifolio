@@ -1,3 +1,6 @@
+# Post renomeado em 13/12/2026
+/blog/tv-bk-player-listas-m3u /blog/tv-bk-tv-publica-youtube-antena 301
+
 # Fallback pra SPA React
 /assets/*    /404.html     404
 /*    /index.html   200

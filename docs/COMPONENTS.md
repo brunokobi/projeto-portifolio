@@ -98,7 +98,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
-| `tv-bk-player-listas-m3u` | 13/12/2026 | TV BK: player de listas M3U (sem canais inclusos), catálogo, controle remoto, guia XMLTV, YouTube oficial, antena com Tvheadend, proteção contra SSRF e as três versões (imagem em `public/blog/tv-bk/`) |
+| `tv-bk-tv-publica-youtube-antena` | 13/12/2026 | TV BK: interface de TV para canais públicos abertos, YouTube ao vivo oficial e antena (Tvheadend); catálogo, controle remoto, guia XMLTV, proteção contra SSRF e as três versões (imagem em `public/blog/tv-bk/`). Antes se chamava `tv-bk-player-listas-m3u`; o endereço antigo redireciona (301 em `public/_redirects`) |
 | `jarvis-rosto-de-robo-canvas` | 06/12/2026 | Rosto de robô do JARVIS em canvas: estados, boca com o espectro do Piper, reações, cochilo, cócegas e mau humor (imagem em `public/blog/jarvis-rosto/`) |
 | `git-readme-studio-cards-svg-github` | 06/12/2026 | Git README Studio BK: cards SVG para o README do GitHub, regras do proxy camo, contagem só com CSS, modo claro por cor, minijogos e notícias (imagens em `public/blog/git-readme-studio/`) |
 | `menace-caixas-de-fosforo` | 04/12/2026 | MENACE (Donald Michie, 1961) recriado em Python: 304 caixas confirmadas, curva de aprendizado e a regra da caixa vazia que trava (gráfico e `menace.py` em `public/blog/menace-caixas-de-fosforo/`) |

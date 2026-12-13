@@ -22,39 +22,35 @@ export interface Post {
 
 export const posts: Post[] = [
   {
-    slug: "tv-bk-player-listas-m3u",
-    title: "TV BK: um player de listas M3U com cara de TV, sem nenhum canal incluso",
+    slug: "tv-bk-tv-publica-youtube-antena",
+    title: "TV BK: uma tela de TV para canais públicos, YouTube ao vivo e a antena de casa",
     date: "2026-12-13",
     tags: ["React", "Node.js", "hls.js", "Electron", "TypeScript"],
     excerpt:
-      "Fiz um player de listas M3U com a identidade do meu portfólio, pensado para usar com o controle remoto no sofá. Ele não vem com canais e não vende nada: só toca o que você cadastrar, como o VLC. Como organizei o catálogo, o guia de programação, o YouTube ao vivo oficial e a antena de casa.",
+      "Montei uma interface de TV com a identidade do meu portfólio para usar no sofá com o controle remoto: canais públicos abertos, transmissões oficiais do YouTube e a antena de casa numa grade só, com números de canal, guia de programação e favoritos.",
     blocks: [
       {
         type: "paragraph",
-        text: "Em casa eu queria uma tela de TV organizada do meu jeito: canais numerados, guia de programação, favoritos e tudo navegável pelo controle remoto, sem depender do aplicativo de cada emissora. Daí saiu o **TV BK**, um player de listas M3U com a cara do meu portfólio (preto, verde e o HUD em fonte monoespaçada). O código está no [GitHub](https://github.com/brunokobi/tv-bruno).",
+        text: "Em casa eu assisto TV por vários caminhos: a antena, os canais públicos que transmitem pela internet (como TV Câmara e TV Senado) e os canais de notícias que ficam ao vivo no YouTube. Cada um tem o seu aplicativo e o seu jeito de navegar. Eu queria uma tela só, organizada do meu jeito e usável com o controle remoto. Daí saiu o **TV BK**, uma interface de TV com a cara do meu portfólio: preto, verde e o HUD em fonte monoespaçada.",
       },
       {
         type: "heading",
         level: 2,
-        text: "Antes de tudo: é só um player",
+        text: "O que ele é (e o que não é)",
       },
       {
         type: "paragraph",
-        text: "O TV BK funciona como o VLC ou qualquer outro player de vídeo: ele **não vem com canais, não hospeda vídeo, não vende assinatura e não distribui lista nenhuma**. Ele só lê uma lista M3U que você cadastra (por endereço ou enviando o arquivo) e toca o que estiver nela. A responsabilidade pelo conteúdo é de quem cadastra a lista, e a regra do próprio projeto é usar apenas fontes que você tem direito de assistir.",
-      },
-      {
-        type: "paragraph",
-        text: "No meu uso, as fontes são todas abertas e legais:",
+        text: "O TV BK é um player, como o VLC: ele não produz nem hospeda nenhum vídeo. Ele lê listas de reprodução no formato M3U, um arquivo de texto simples com o nome e o endereço de cada transmissão, e organiza tudo numa grade de canais. As fontes que eu uso são todas abertas:",
       },
       {
         type: "list",
-        items: ["**Canais públicos** da lista mantida pelo projeto [iptv-org](https://github.com/iptv-org/iptv), que reúne transmissões abertas disponibilizadas pelos próprios canais, como TV Câmara e TV Senado.", "**Transmissões ao vivo do YouTube** pelo player oficial incorporado do próprio YouTube.", "**A antena de casa**, com um sintonizador de TV digital e o Tvheadend na rede local.", "**Vídeos meus** ou de domínio público, como o curta Big Buck Bunny, que usei nos testes."],
+        items: ["**Canais públicos abertos** que transmitem pela internet, da lista pública mantida pelo projeto de código aberto [iptv-org](https://github.com/iptv-org/iptv).", "**Transmissões ao vivo do YouTube**, tocadas no player oficial incorporado do próprio YouTube.", "**A antena de casa**, com um sintonizador de TV digital e o Tvheadend na rede local.", "**Vídeos de domínio público**, como o curta Big Buck Bunny, que usei nos testes."],
       },
       {
         type: "image",
         src: "/blog/tv-bk/listas.webp",
-        alt: "Painel Minhas listas do TV BK com cadastro por endereço ou arquivo e quatro listas: iptv-org Brasil, iptv-org Portugal, uma lista de testes e uma lista sintética de 300 mil itens",
-        caption: "O painel de listas: as listas públicas do iptv-org e duas listas que gerei para testar (uma delas sintética, com 300 mil itens).",
+        alt: "Painel Minhas listas do TV BK com cadastro por endereço ou arquivo e as listas públicas de canais abertos do Brasil e de Portugal",
+        caption: "O painel de listas, com as listas públicas de canais abertos do Brasil e de Portugal.",
       },
       {
         type: "heading",
@@ -63,20 +59,16 @@ export const posts: Post[] = [
       },
       {
         type: "list",
-        items: ["**Front-end** em React 18, Vite, TypeScript, Chakra UI e hls.js, a mesma base deste portfólio.", "**Servidor** em Node 20 com Express, que junta as listas num catálogo único, com busca e categorias.", "**Interface de TV**: setas, Enter, troca de canal e discagem pelo número, inclusive subcanais como 4.1.", "**Guia de programação** (XMLTV) com o que está passando agora e o que vem a seguir.", "**Três versões**: servidor local, site estático (as listas ficam só no navegador) e aplicativo para Windows."],
+        items: ["**Front-end** em React 18, Vite, TypeScript, Chakra UI e hls.js, a mesma base deste portfólio.", "**Servidor** em Node 20 com Express, que junta as fontes num catálogo único, com busca e categorias.", "**Interface de TV**: setas, Enter, troca de canal e discagem pelo número, inclusive subcanais como 4.1.", "**Guia de programação** com o que está passando agora e o que vem a seguir.", "**Três versões**: servidor na rede de casa, site estático (os dados ficam só no navegador) e aplicativo para Windows."],
       },
       {
         type: "heading",
         level: 2,
-        text: "Um catálogo que aguenta listas grandes",
+        text: "Um catálogo único",
       },
       {
         type: "paragraph",
-        text: "Uma lista M3U é um arquivo de texto: cada item tem uma linha de metadados (`#EXTINF` com nome, logo, grupo e identificador) e uma linha com o endereço do vídeo. O servidor lê as listas ativas e monta um catálogo único. A ordem das listas define a numeração dos canais, e itens de listas diferentes com o mesmo `tvg-id` viram fontes alternativas do mesmo canal, em vez de aparecerem repetidos.",
-      },
-      {
-        type: "paragraph",
-        text: "Para testar o limite, gerei uma lista sintética com 300 mil itens. As listas ficam em disco e são lidas em streaming; na memória fica só o catálogo, com cerca de 1 KB por item. A busca, a paginação e o filtro por categoria rodam no servidor, e a busca nessa lista leva cerca de 70 ms. Assim a tela da TV recebe só a página que vai mostrar.",
+        text: "Cada item de uma lista M3U tem uma linha de metadados (`#EXTINF`, com nome, logo, grupo e identificador do canal) e uma linha com o endereço da transmissão. O servidor lê as listas ativas e monta um catálogo único. A ordem das listas define a numeração dos canais, e o mesmo canal vindo de fontes diferentes (com o mesmo `tvg-id`) vira um canal só, com fontes alternativas, em vez de aparecer repetido. A busca, a paginação e o filtro por categoria rodam no servidor, então a tela da TV recebe só a página que vai mostrar.",
       },
       {
         type: "heading",
@@ -85,7 +77,7 @@ export const posts: Post[] = [
       },
       {
         type: "paragraph",
-        text: "A ideia era usar no sofá, sem mouse. Por isso tudo funciona pelo teclado ou pelo controle remoto: setas para navegar entre os cards, Enter para assistir, Page Up e Page Down (ou os botões de canal) para trocar de canal e os números para ir direto a um canal. Se a lista traz o número do canal (`tvg-chno`), ele aparece no card e aceita discagem como na TV digital: 4.1, usando o ponto ou o traço do controle como separador. Favoritos, recentes e a última categoria ficam salvos no navegador.",
+        text: "A ideia era usar no sofá, sem mouse. Tudo funciona pelo teclado ou pelo controle remoto: setas para navegar entre os cards, Enter para assistir, Page Up e Page Down (ou os botões de canal) para trocar de canal e os números para ir direto a um canal. Se a fonte informa o número do canal (`tvg-chno`), ele aparece no card e aceita discagem como na TV digital: 4.1, usando o ponto ou o traço do controle como separador. Favoritos, recentes e a última categoria ficam salvos no navegador.",
       },
       {
         type: "heading",
@@ -94,7 +86,7 @@ export const posts: Post[] = [
       },
       {
         type: "paragraph",
-        text: "O guia vem de arquivos XMLTV, o formato aberto que os players de IPTV usam para a programação. O servidor guarda só a janela que interessa (de 2 horas atrás até 48 horas à frente) e liga cada programa ao canal em três tentativas: pelo identificador do guia (`tvg-epg`), pelo `tvg-id` e, por último, pelo nome normalizado, para que \"TV Senado (1080p)\" e \"TV Senado\" sejam reconhecidos como o mesmo canal. O resultado aparece como \"agora / a seguir\" no player, no card de cada canal e numa visão de guia.",
+        text: "O guia vem de arquivos XMLTV, um formato aberto de programação de TV. O servidor guarda só a janela que interessa (de 2 horas atrás até 48 horas à frente) e liga cada programa ao canal em três tentativas: pelo identificador do guia (`tvg-epg`), pelo `tvg-id` e, por último, pelo nome normalizado, para que \"TV Senado (1080p)\" e \"TV Senado\" sejam reconhecidos como o mesmo canal. O resultado aparece como \"agora / a seguir\" no player, no card de cada canal e numa visão de guia.",
       },
       {
         type: "heading",
@@ -103,7 +95,7 @@ export const posts: Post[] = [
       },
       {
         type: "paragraph",
-        text: "Vários canais de notícias e instituições públicas transmitem ao vivo no YouTube. No TV BK, um link de canal do YouTube numa lista toca no **player incorporado oficial** (`youtube-nocookie.com`), com a publicidade e as regras do próprio YouTube. O servidor só descobre qual vídeo está ao vivo naquele canal; quando o canal sai do ar, ele some da grade até voltar.",
+        text: "Vários canais de notícias e instituições públicas transmitem ao vivo no YouTube. No TV BK, um canal do YouTube toca no **player incorporado oficial** (`youtube-nocookie.com`), com a publicidade e as regras do próprio YouTube. O servidor só descobre qual vídeo está ao vivo naquele canal; quando o canal encerra a transmissão, ele some da grade até voltar.",
       },
       {
         type: "heading",
@@ -112,7 +104,7 @@ export const posts: Post[] = [
       },
       {
         type: "paragraph",
-        text: "Para a programação local, o caminho legal é o mais antigo: antena. Um sintonizador de TV digital USB ligado a um computador da rede de casa, com o [Tvheadend](https://tvheadend.org), sintoniza os canais abertos e gera uma lista M3U. Basta cadastrar essa lista no TV BK, e os canais da antena aparecem junto com os outros, com número e guia.",
+        text: "Para a programação local, o caminho é o mais antigo: antena. Um sintonizador de TV digital USB ligado a um computador da rede de casa, com o [Tvheadend](https://tvheadend.org) (software livre), sintoniza os canais abertos e gera uma lista com eles. Basta cadastrar essa lista no TV BK, e os canais da antena aparecem junto com os outros, com número e guia.",
       },
       {
         type: "heading",
@@ -121,7 +113,7 @@ export const posts: Post[] = [
       },
       {
         type: "paragraph",
-        text: "Um servidor que aceita endereços digitados pelo usuário corre um risco clássico, o SSRF: alguém cadastra um endereço interno (como o painel do roteador) e usa o servidor como ponte. O TV BK bloqueia endereços privados e internos no cadastro e nos redirecionamentos. A rede de casa só é liberada para os hosts informados de propósito na configuração (como o computador do Tvheadend). Com uma senha de administrador configurada (a versão publicada na internet não sobe sem ela), só quem tem a senha cadastra ou altera listas.",
+        text: "Um servidor que aceita endereços digitados pelo usuário corre um risco clássico, o SSRF: alguém cadastra um endereço interno (como o painel do roteador) e usa o servidor como ponte. O TV BK bloqueia endereços privados e internos no cadastro e nos redirecionamentos, e a rede de casa só é liberada para os hosts informados de propósito na configuração (como o computador do Tvheadend). Com uma senha de administrador configurada, só quem tem a senha cadastra ou altera fontes.",
       },
       {
         type: "heading",
@@ -130,7 +122,7 @@ export const posts: Post[] = [
       },
       {
         type: "list",
-        items: ["**Local**: o servidor Node e a interface rodando na rede de casa.", "**Site estático**: o \"servidor\" roda dentro do navegador, reaproveitando os mesmos módulos de leitura de lista, catálogo e guia. As listas ficam só no navegador de cada pessoa (IndexedDB) e nada é enviado para servidor nenhum.", "**Windows**: um aplicativo em Electron com o mesmo servidor e a mesma tela, numa janela própria. Ele traz também o player mpv, um player de código aberto, para formatos de vídeo que o navegador não abre."],
+        items: ["**Rede de casa**: o servidor Node e a interface rodando num computador de casa, abertos na TV pelo navegador.", "**Site estático**: o \"servidor\" roda dentro do navegador, reaproveitando os mesmos módulos de leitura, catálogo e guia. Os dados ficam só no navegador de cada pessoa (IndexedDB) e nada é enviado para servidor nenhum.", "**Windows**: um aplicativo em Electron com o mesmo servidor e a mesma tela, numa janela própria."],
       },
       {
         type: "heading",
@@ -139,7 +131,7 @@ export const posts: Post[] = [
       },
       {
         type: "paragraph",
-        text: "O TV BK resolveu o que eu queria: uma tela única, bonita e navegável pelo controle, que junta canais públicos, YouTube oficial e a antena de casa. Ele não substitui as emissoras nem os serviços de streaming; só organiza o que você já tem direito de assistir. O código está aberto no [GitHub](https://github.com/brunokobi/tv-bruno) para quem quiser ver como funciona.",
+        text: "O TV BK resolveu o que eu queria: uma tela única, bonita e navegável pelo controle, que junta canais públicos, YouTube oficial e a antena de casa. Ele não substitui as emissoras nem os serviços de streaming; só organiza, num lugar só, o que já é aberto. Foi também um bom exercício de interface para TV, que é bem diferente de desenhar para mouse e celular.",
       },
     ],
   },
