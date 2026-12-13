@@ -98,6 +98,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `tv-bk-player-listas-m3u` | 13/12/2026 | TV BK: player de listas M3U (sem canais inclusos), catálogo, controle remoto, guia XMLTV, YouTube oficial, antena com Tvheadend, proteção contra SSRF e as três versões (imagem em `public/blog/tv-bk/`) |
 | `jarvis-rosto-de-robo-canvas` | 06/12/2026 | Rosto de robô do JARVIS em canvas: estados, boca com o espectro do Piper, reações, cochilo, cócegas e mau humor (imagem em `public/blog/jarvis-rosto/`) |
 | `git-readme-studio-cards-svg-github` | 06/12/2026 | Git README Studio BK: cards SVG para o README do GitHub, regras do proxy camo, contagem só com CSS, modo claro por cor, minijogos e notícias (imagens em `public/blog/git-readme-studio/`) |
 | `menace-caixas-de-fosforo` | 04/12/2026 | MENACE (Donald Michie, 1961) recriado em Python: 304 caixas confirmadas, curva de aprendizado e a regra da caixa vazia que trava (gráfico e `menace.py` em `public/blog/menace-caixas-de-fosforo/`) |
@@ -161,7 +162,7 @@ DevBlog copia esse design:
 - Detalhes do fluxo: [FEATURES.md](./FEATURES.md#-chat-ia-n8n)
 
 ## `RobotFace` e `RobotAvatar`
-**Arquivos:** `src/components/ChatWidget/RobotFace.tsx` (desenho), `src/components/ChatWidget/robotFace.ts` (expressões, testadas em `__tests__/robotFace.test.ts`)  
+**Arquivos:** `src/components/ChatWidget/RobotFace.tsx` (desenho), `src/components/ChatWidget/robotFace.ts` (expressões, testadas em `__tests__/robotFace.test.ts`), `src/components/ChatWidget/weatherMood.ts` (tempo local, `__tests__/weatherMood.test.ts`)  
 **Responsabilidade:** rosto do JARVIS no cabeçalho do `ChatWidget` (substituiu o `JarvisCore` em 06/12/2026) e o avatar das mensagens
 
 - Props: `state: JarvisState` (`'idle' | 'thinking' | 'speaking' | 'listening'`, tipo exportado de `robotFace.ts`), `size?: number` (altura; padrão 56; a largura é 1,3 × a altura)
@@ -175,7 +176,9 @@ DevBlog copia esse design:
 - Cócegas: com o mouse em cima do rosto (`onPointerEnter`), olhos viram ">" e "<", a boca abre rindo e o rosto treme (`tickleShake`). Ao sair, se o mouse ficou pelo menos `TICKLE_MIN_MS` (300 ms), solta a reação de coração (`reactionAfterTickle`). Na reação de coração, um coraçãozinho rosa sobe do rosto pelo visor
 - Cócegas demais (`tickleMood`): mouse parado em cima por `ANGRY_HOVER_MS` (4 s) ou `ANGRY_TICKLES` (4) entradas em `ANGRY_WINDOW_MS` (20 s) deixam o JARVIS bravo: olhos vermelhos achatados, sobrancelhas franzidas, boca em zigue-zague, fumaça saindo da antena e tremida mais forte. Ao sair bravo, em vez do coração vem a reação `angry` (3 s) e a contagem zera
 - `sleeping`: olhos fechados, boca reta, antena apagada e "z" subindo. O `ChatWidget` liga depois de `SLEEP_AFTER_MS` (2 min) sem mouse, toque ou tecla e mostra "Cochilando... mexa o mouse"; qualquer movimento acorda
-- Atributos `data-state`, `data-reaction`, `data-sleeping` e `data-tickled` (`laugh`, `angry` ou `false`) no canvas (usados nos testes)
+- Tempo local (`weather?: WeatherMood`, de `weatherMood.ts`, desde 07/12/2026): `rain` (gotas azuis caindo no fundo do visor), `storm` (mais gotas e um clarão a cada 5,5 s), `snow` (flocos lentos), `hot` (bochechas coradas e gota de suor escorrendo a cada 6 s) e `cold` (geada nos cantos e um arrepio a cada 7 s). O `ChatWidget` recebe o humor de `generateGreeting()`, que usa o Open-Meteo da posição do visitante (só com a permissão de localização). Tempo vale mais que temperatura: tempestade > chuva/garoa > neve > calor (≥ 30 °C) > frio (≤ 12 °C). A saudação ganha um comentário curto sorteado entre dois por humor (`weatherComment`), só quando há um humor; sem cidade no Nominatim, diz "Aí agora faz..." em vez de "Seu Local"
+- `weatherKind` traduz o código WMO: pancadas de chuva (80 a 82) são chuva; antes caíam no intervalo da neve e apareciam como "neve"
+- Atributos `data-state`, `data-reaction`, `data-sleeping` `data-tickled` (`laugh`, `angry` ou `false`) e `data-weather` no canvas (usados nos testes)
 - `RobotAvatar`: SVG estático de 32 px usado ao lado das mensagens do JARVIS (antes era um GIF de outro site)
 
 ## `ChatButton`
