@@ -5,6 +5,7 @@ import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 import { useWhisperRecorder } from '../../hooks/useWhisperRecorder';
 import { stopSpeech } from '../../utils/textToSpeech';
 import { generateGreeting } from '../../utils/generateGreeting';
+import type { WeatherMood } from './weatherMood';
 import { RobotAvatar, RobotFace, type FaceReaction } from './RobotFace';
 import {
   SLEEP_AFTER_MS,
@@ -57,6 +58,7 @@ export function ChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [reaction, setReaction] = useState<FaceReaction | null>(null);
   const [sleeping, setSleeping] = useState(false);
+  const [weather, setWeather] = useState<WeatherMood | null>(null);
   const lastReactionRef = useRef<Reaction | null>(null);
   const lastActivityRef = useRef(Date.now());
 
@@ -131,11 +133,12 @@ export function ChatWidget() {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    generateGreeting().then((greeting) => {
+    generateGreeting().then(({ text, mood }) => {
       setMessages((prev) =>
-        prev.map((m) => (m.id === 'greeting' ? { ...m, text: greeting, timestamp: new Date() } : m))
+        prev.map((m) => (m.id === 'greeting' ? { ...m, text, timestamp: new Date() } : m))
       );
-      respondWithAudio(greeting);
+      setWeather(mood);
+      respondWithAudio(text);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -196,7 +199,7 @@ export function ChatWidget() {
       overflow="hidden"
     >
       <HStack px={4} py={3} spacing={3} borderBottom="1px solid rgba(66, 201, 32, 0.2)" bg="rgba(66, 201, 32, 0.05)">
-        <RobotFace state={coreState} size={56} reaction={reaction} sleeping={sleeping && coreState === 'idle'} />
+        <RobotFace state={coreState} size={56} reaction={reaction} sleeping={sleeping && coreState === 'idle'} weather={weather} />
         <Box minW={0}>
           <Text fontSize="lg" fontWeight="bold" color={GREEN} lineHeight={1.2} letterSpacing="0.08em">
             JARVIS

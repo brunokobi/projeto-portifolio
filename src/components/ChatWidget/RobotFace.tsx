@@ -12,12 +12,24 @@ import {
   type Reaction,
   type TickleMood,
 } from './robotFace';
+import type { WeatherMood } from './weatherMood';
 
 const GREEN = '66, 201, 32';
 const BAR_COUNT = 7;
 // Sem reação nenhuma, o disco voador passa sozinho de vez em quando com o JARVIS parado.
 const IDLE_UFO_MIN_MS = 60_000;
 const IDLE_UFO_EXTRA_MS = 60_000;
+const RAIN_DROPS = 9;
+const SNOW_FLAKES = 7;
+// Calor: uma gota de suor escorre a cada SWEAT_PERIOD s. Frio: um arrepio a cada SHIVER_PERIOD s.
+const SWEAT_PERIOD = 6;
+const SHIVER_PERIOD = 7;
+const STORM_FLASH_PERIOD = 5.5;
+
+/** Posição (0..1) da partícula `i` caindo, para chuva e neve. */
+function fall(t: number, i: number, speed: number): number {
+  return (t * speed + i * 0.618) % 1;
+}
 
 export interface FaceReaction {
   type: Reaction;
@@ -87,15 +99,18 @@ export function RobotFace({
   size = 56,
   reaction = null,
   sleeping = false,
+  weather = null,
 }: {
   state: JarvisState;
   size?: number;
   reaction?: FaceReaction | null;
   sleeping?: boolean;
+  weather?: WeatherMood | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef(state);
   const sleepingRef = useRef(sleeping);
+  const weatherRef = useRef(weather);
   const reactionRef = useRef<{ type: Reaction; start: number } | null>(null);
   const tickleRef = useRef<number | null>(null);
   const tickleStartsRef = useRef<number[]>([]);
@@ -110,6 +125,10 @@ export function RobotFace({
   useEffect(() => {
     sleepingRef.current = sleeping;
   }, [sleeping]);
+
+  useEffect(() => {
+    weatherRef.current = weather;
+  }, [weather]);
 
   useEffect(() => {
     if (reaction) reactionRef.current = { type: reaction.type, start: performance.now() };
@@ -170,6 +189,7 @@ export function RobotFace({
       }
       const laughing = mood === 'laugh';
       const angry = mood === 'angry' || rx === 'angry';
+      const wx = weatherRef.current;
 
       const analyser = s === 'speaking' ? getPiperAnalyser() : null;
       let level = 0;
@@ -197,6 +217,8 @@ export function RobotFace({
         const sh = tickleShake(t, reduceMotion);
         const k = angry ? 1.8 : 1;
         ctx.translate(sh.x * k, sh.y * k);
+      } else if (wx === 'cold' && !asleep && !reduceMotion && t % SHIVER_PERIOD < 0.6) {
+        ctx.translate(Math.sin(t * 90) * 0.9, 0);
       }
       ctx.shadowBlur = 0;
 
@@ -245,6 +267,55 @@ export function RobotFace({
       ctx.save();
       roundRect(ctx, head.x, head.y, head.w, head.h, H * 0.22);
       ctx.clip();
+
+      // Tempo lá fora, ao fundo do visor
+      if (wx === 'rain' || wx === 'storm') {
+        if (wx === 'storm' && !reduceMotion && t % STORM_FLASH_PERIOD < 0.12) {
+          ctx.fillStyle = 'rgba(220, 235, 255, 0.16)';
+          ctx.fillRect(head.x, head.y, head.w, head.h);
+        }
+        ctx.strokeStyle = 'rgba(120, 190, 255, 0.75)';
+        ctx.lineWidth = Math.max(1, H * 0.016);
+        ctx.lineCap = 'round';
+        const drops = wx === 'storm' ? RAIN_DROPS + 4 : RAIN_DROPS;
+        for (let i = 0; i < drops; i++) {
+          const x = head.x + ((i + 0.5) / drops) * head.w;
+          const y = head.y + fall(t, i, 0.9) * (head.h + H * 0.1) - H * 0.05;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - H * 0.025, y + H * 0.1);
+          ctx.stroke();
+        }
+      } else if (wx === 'cold') {
+        // Geada nos cantos do visor
+        ctx.strokeStyle = 'rgba(200, 230, 255, 0.6)';
+        ctx.lineWidth = 1;
+        const corners: [number, number, number, number][] = [
+          [head.x, head.y, 1, 1],
+          [head.x + head.w, head.y, -1, 1],
+          [head.x, head.y + head.h, 1, -1],
+          [head.x + head.w, head.y + head.h, -1, -1],
+        ];
+        for (const [cx0, cy0, dx, dy] of corners) {
+          for (let k = 0; k < 3; k++) {
+            const a = (k + 1) * (Math.PI / 8);
+            const len = H * (0.14 - k * 0.025);
+            ctx.beginPath();
+            ctx.moveTo(cx0 + dx * H * 0.03, cy0 + dy * H * 0.03);
+            ctx.lineTo(cx0 + dx * (H * 0.03 + Math.cos(a) * len), cy0 + dy * (H * 0.03 + Math.sin(a) * len));
+            ctx.stroke();
+          }
+        }
+      } else if (wx === 'snow') {
+        ctx.fillStyle = 'rgba(235, 245, 255, 0.85)';
+        for (let i = 0; i < SNOW_FLAKES; i++) {
+          const p = fall(t, i, 0.18);
+          const x = head.x + ((i + 0.5) / SNOW_FLAKES) * head.w + Math.sin(t * 1.3 + i) * W * 0.02;
+          ctx.beginPath();
+          ctx.arc(x, head.y + p * head.h, Math.max(1.2, H * 0.026), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       // Disco voador cruzando o alto do visor
       if (rx === 'ufo') {
@@ -428,6 +499,32 @@ export function RobotFace({
         heart(ctx, W / 2 + Math.sin(p * Math.PI * 3) * W * 0.04, my - p * head.h * 0.65, W * 0.05 * (0.8 + p * 0.5));
       }
 
+      // Calor: bochechas coradas e uma gota de suor escorrendo pela lateral do visor
+      if (wx === 'hot' && !asleep && !angry) {
+        ctx.fillStyle = 'rgba(255, 80, 90, 0.5)';
+        ctx.shadowBlur = 0;
+        for (const cx of eyeXs) {
+          ctx.beginPath();
+          ctx.ellipse(cx, head.y + head.h * 0.66, W * 0.06, H * 0.035, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const p = reduceMotion ? 0.4 : (t % SWEAT_PERIOD) / (SWEAT_PERIOD * 0.45);
+        if (p <= 1) {
+          const sx = head.x + head.w * 0.86;
+          const sy = head.y + head.h * (0.18 + p * 0.4);
+          const sr = H * 0.055;
+          ctx.fillStyle = `rgba(140, 200, 255, ${0.9 - p * 0.5})`;
+          ctx.shadowColor = 'rgba(140, 200, 255, 0.8)';
+          ctx.shadowBlur = 4;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - sr * 1.8);
+          ctx.quadraticCurveTo(sx + sr, sy - sr * 0.2, sx, sy + sr);
+          ctx.quadraticCurveTo(sx - sr, sy - sr * 0.2, sx, sy - sr * 1.8);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
       // "Zz" subindo no canto do visor
       if (asleep) {
         ctx.shadowBlur = 4;
@@ -460,6 +557,7 @@ export function RobotFace({
       data-reaction={reaction?.type ?? ''}
       data-sleeping={sleeping ? 'true' : 'false'}
       data-tickled={tickled ?? 'false'}
+      data-weather={weather ?? ''}
       onPointerEnter={() => {
         const now = performance.now();
         tickleRef.current = now;

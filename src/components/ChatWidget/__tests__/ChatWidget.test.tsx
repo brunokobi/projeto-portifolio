@@ -4,9 +4,10 @@ import { ChakraProvider } from '@chakra-ui/react';
 import { ChatWidget } from '../index';
 import { SUGGESTIONS } from '../suggestions';
 import { speak } from '../../../utils/textToSpeech';
+import { generateGreeting } from '../../../utils/generateGreeting';
 
 vi.mock('../../../utils/generateGreeting', () => ({
-  generateGreeting: vi.fn(() => Promise.resolve('Boa tarde! Eu sou o JARVIS.')),
+  generateGreeting: vi.fn(() => Promise.resolve({ text: 'Boa tarde! Eu sou o JARVIS.', mood: null })),
 }));
 vi.mock('../../../utils/textToSpeech', () => ({
   speak: vi.fn(() => Promise.resolve()),
@@ -67,6 +68,17 @@ describe('ChatWidget', () => {
     expect(face().getAttribute('data-reaction')).toBe('heart');
 
     await waitFor(() => expect(face().getAttribute('data-reaction')).toBe('cry'));
+  });
+
+  it('o rosto mostra o tempo de quem está conversando', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    vi.mocked(generateGreeting).mockResolvedValueOnce({
+      text: 'Boa tarde! Em Serra agora faz 22°C, com chuva. Chuva por aí, hein?',
+      mood: 'rain',
+    });
+    const { container } = renderWidget();
+    await waitFor(() => expect(screen.getByText(/Chuva por aí/)).toBeInTheDocument());
+    expect(container.querySelector('canvas[data-state]')).toHaveAttribute('data-weather', 'rain');
   });
 
   it('ri de cócegas com o mouse em cima do rosto', () => {
