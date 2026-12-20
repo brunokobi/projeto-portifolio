@@ -81,7 +81,7 @@ Cada feature foi pensada para mostrar profundidade técnica: não só usar uma t
                    │ HTTPS
       ┌────────────┼──────────────────┬──────────────────────┐
       ▼            ▼                  ▼                      ▼
-Netlify Functions  Supabase       Netlify Fn n8n-chat     Áudio direto do navegador
+Netlify Functions  Supabase       Edge Fn jarvis-chat      Áudio direto do navegador
 - news (RSS)       PostgreSQL     (proxy, esconde a URL)  (Whisper e Piper)
 - chat (contato)   + RLS                │                      │
   → Resend                              ▼                      ▼
@@ -244,7 +244,7 @@ A versão anterior tinha um roteador, 7 agentes especializados e busca vetorial,
 Visitante fala
   → useWhisperRecorder grava e para após 1,5 s de silêncio
   → POST whisper.brunokobi.tech/inference (com um prompt de vocabulário: JARVIS, Kobi, Vennx...)
-  → POST /.netlify/functions/n8n-chat { chatInput, sessionId }
+  → POST /api/jarvis-chat { chatInput, sessionId }
   → n8n: Chat Trigger → baixa /jarvis/perfil.md → agente (memória de 10 mensagens)
   → resposta curta, escrita para ser ouvida
   → GET tts.brunokobi.tech/tts.mp3, trecho a trecho
@@ -364,7 +364,7 @@ $$;
 
 A function `track.ts` avisa no Telegram, sem expor o token no navegador, quando alguém visita o site, abre ou envia o contato, clica num link externo ou no item do JARVIS no menu. Para não encher o Telegram, vai **uma visita por sessão** (com a página de entrada), cada outro evento uma vez por sessão, só cliques em links que saem do site, e nada de robôs de busca nem navegadores automatizados (`src/utils/track.ts`). A function também descarta eventos desconhecidos e user-agents de robôs.
 
-As conversas do JARVIS também chegam, enviadas por `n8n-chat.ts` (`netlify/lib/chatAlert.ts`):
+As conversas do JARVIS também chegam, enviadas pela Edge Function `jarvis-chat.ts` (`netlify/lib/chatAlert.ts`):
 
 ```
 🤖 JARVIS: nova conversa

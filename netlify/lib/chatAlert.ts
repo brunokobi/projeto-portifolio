@@ -57,21 +57,6 @@ export function buildChatAlert(input: ChatAlertInput): string {
     .join('\n');
 }
 
-export function locationFromNetlifyGeo(header: string | undefined): string | undefined {
-  if (!header) return undefined;
-  try {
-    const geo = JSON.parse(Buffer.from(header, 'base64').toString('utf8')) as {
-      city?: string;
-      subdivision?: { code?: string };
-      country?: { code?: string };
-    };
-    const parts = [geo.city, geo.subdivision?.code].filter(Boolean).join(', ');
-    return [parts, geo.country?.code].filter(Boolean).join(' — ') || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function sendTelegramText(token: string, chatId: string, text: string): Promise<boolean> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {

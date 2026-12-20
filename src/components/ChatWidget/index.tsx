@@ -352,7 +352,7 @@ const chatSessionId =
 
 async function generateAIResponse(message: string): Promise<string> {
   try {
-    const response = await fetch('/.netlify/functions/n8n-chat', {
+    const response = await fetch('/api/jarvis-chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

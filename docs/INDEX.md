@@ -33,7 +33,7 @@
 | 🛰️ Satélites | [FEATURES.md](./FEATURES.md) + [API.md](./API.md) | CelesTrak TLE → satellites.ts (SGP4) → polling 10s |
 | 🔥 Incêndios / ⚠️ Alertas | [FEATURES.md](./FEATURES.md) + [API.md](./API.md) | ArcGIS Living Atlas → hazards.ts / capAlerts.ts |
 | 📏 Tamanho dos ícones | [FEATURES.md](./FEATURES.md) | altitude da câmera → iconScale.ts → drawPins |
-| 💬 Chat IA | [FEATURES.md](./FEATURES.md#-chat-ia-n8n) + [COMPONENTS.md](./COMPONENTS.md) | ChatWidget → n8n-chat.ts → n8n |
+| 💬 Chat IA | [FEATURES.md](./FEATURES.md#-chat-ia-n8n) + [COMPONENTS.md](./COMPONENTS.md) | ChatWidget → jarvis-chat.ts (Edge) → n8n |
 
 ### Para Setup Local
 | Tarefa | Arquivo | Commando |

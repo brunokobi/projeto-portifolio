@@ -53,8 +53,8 @@
 
 ### Chat (n8n)
 ```
-ChatWidget → POST /.netlify/functions/n8n-chat { chatInput, sessionId }
-          → n8n-chat.ts (proxy; URL real em N8N_WEBHOOK_URL, timeout 55s)
+ChatWidget → POST /api/jarvis-chat { chatInput, sessionId }
+          → jarvis-chat.ts (Edge Function; URL real em N8N_WEBHOOK_URL, stream sem o corte de 10 s, timeout 55s)
           → webhook n8n (Chat Trigger → baixa /jarvis/perfil.md → agente único JARVIS)
           ← { output } → ChatWidget exibe (e fala, se áudio ativo)
 ```

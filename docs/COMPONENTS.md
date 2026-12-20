@@ -154,7 +154,7 @@ DevBlog copia esse design:
 - Sem props. Ocupa 100% da altura do contêiner pai (Drawer do `ChatButton` ou página `/chat`)
 - Estado local: `messages`, `inputValue`, `isLoading`, `isSpeaking`; o microfone usa `useWhisperRecorder` (Whisper da VPS) e cai para `useSpeechRecognition` quando o navegador não grava áudio; `voiceConversationRef` faz o microfone reabrir depois da resposta a uma pergunta falada
 - `sendMessage(text)` serve para o campo, as sugestões e o microfone: adiciona a mensagem, liga o "digitando", chama `generateAIResponse` e fala a resposta
-- `generateAIResponse(message)` (função de módulo) faz `POST /.netlify/functions/n8n-chat` com `{ chatInput, sessionId }`, lê `data.output` e remove a URL do site e "Vamos construir o futuro juntos!"
+- `generateAIResponse(message)` (função de módulo) faz `POST /api/jarvis-chat` com `{ chatInput, sessionId }`, lê `data.output` e remove a URL do site e "Vamos construir o futuro juntos!"
 - `chatSessionId` é gerado uma vez por carregamento da página e mantém a memória de conversa no n8n
 - Idioma fixo em pt-BR (o n8n é fixo em português)
 - Respostas do assistente renderizadas por `formatMessage` (`formatMessage.tsx`); sugestões em `suggestions.ts`

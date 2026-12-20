@@ -1,21 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { HandlerEvent, HandlerContext } from '@netlify/functions';
-import { buildChatAlert, locationFromNetlifyGeo, registerAlert, resetAlertSessions } from '../lib/chatAlert';
-import { handler } from '../functions/n8n-chat';
+import { buildChatAlert, registerAlert, resetAlertSessions } from '../lib/chatAlert';
+import handler, { locationFromGeo } from '../edge-functions/jarvis-chat';
 
-const geoHeader = Buffer.from(
-  JSON.stringify({ city: 'Serra', subdivision: { code: 'ES' }, country: { code: 'BR' } })
-).toString('base64');
+const geo = { city: 'Serra', subdivision: { code: 'ES' }, country: { code: 'BR' } };
 
-const makeEvent = (body: object): HandlerEvent =>
-  ({
-    httpMethod: 'POST',
-    headers: { 'x-nf-geo': geoHeader },
-    body: JSON.stringify(body),
-  }) as unknown as HandlerEvent;
-
-const callHandler = (body: object) =>
-  handler(makeEvent(body), {} as HandlerContext, () => {}) as Promise<{ statusCode: number; body: string }>;
+const callHandler = async (body: object, waitUntil?: (p: Promise<unknown>) => void) => {
+  const res = await handler(
+    new Request('https://brunokobi.tech/api/jarvis-chat', { method: 'POST', body: JSON.stringify(body) }),
+    { geo, waitUntil }
+  );
+  return { status: res.status, text: await res.text() };
+};
 
 describe('buildChatAlert', () => {
   it('monta a mensagem com pergunta, resposta, local e sessão curta', () => {
@@ -61,18 +56,18 @@ describe('registerAlert', () => {
   });
 });
 
-describe('locationFromNetlifyGeo', () => {
-  it('lê cidade, estado e país do header da Netlify', () => {
-    expect(locationFromNetlifyGeo(geoHeader)).toBe('Serra, ES — BR');
+describe('locationFromGeo', () => {
+  it('lê cidade, estado e país do geo da Netlify', () => {
+    expect(locationFromGeo(geo)).toBe('Serra, ES — BR');
   });
 
-  it('ignora header ausente ou inválido', () => {
-    expect(locationFromNetlifyGeo(undefined)).toBeUndefined();
-    expect(locationFromNetlifyGeo('não é base64 json')).toBeUndefined();
+  it('ignora geo ausente ou vazio', () => {
+    expect(locationFromGeo(undefined)).toBeUndefined();
+    expect(locationFromGeo({})).toBeUndefined();
   });
 });
 
-describe('n8n-chat com aviso no Telegram', () => {
+describe('jarvis-chat (edge) com aviso no Telegram', () => {
   beforeEach(() => {
     resetAlertSessions();
     process.env.N8N_WEBHOOK_URL = 'https://n8n.test/webhook/chat';
@@ -101,8 +96,8 @@ describe('n8n-chat com aviso no Telegram', () => {
 
     const res = await callHandler({ chatInput: 'Quem é o *Bruno_?', sessionId: 'abcdef123456' });
 
-    expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body)).toEqual({ output: 'Oi, eu sou o JARVIS' });
+    expect(res.status).toBe(200);
+    expect(JSON.parse(res.text)).toEqual({ output: 'Oi, eu sou o JARVIS' });
     const telegramCall = fetchMock.mock.calls.find(([u]) => u.includes('api.telegram.org')) as unknown as [
       string,
       { body: string },
@@ -128,8 +123,8 @@ describe('n8n-chat com aviso no Telegram', () => {
 
     const res = await callHandler({ chatInput: 'oi', sessionId: 's1' });
 
-    expect(res.statusCode).toBe(200);
-    expect(JSON.parse(res.body).output).toBe('Resposta');
+    expect(res.status).toBe(200);
+    expect(JSON.parse(res.text).output).toBe('Resposta');
   });
 
   it('não chama o Telegram quando o bot não está configurado', async () => {
@@ -140,5 +135,46 @@ describe('n8n-chat com aviso no Telegram', () => {
     await callHandler({ chatInput: 'oi', sessionId: 's2' });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('devolve JSON sem output (e avisa no Telegram) quando o n8n falha', async () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        url.includes('api.telegram.org')
+          ? new Response('{"ok":true}', { status: 200 })
+          : new Response('{"message":"Error in workflow"}', { status: 500 })
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await callHandler({ chatInput: 'oi', sessionId: 's3' });
+
+    expect(res.status).toBe(200);
+    const data = JSON.parse(res.text);
+    expect(data.output).toBeUndefined();
+    expect(data.status).toBe(500);
+    const telegramCall = fetchMock.mock.calls.find(([u]) => u.includes('api.telegram.org')) as unknown as [
+      string,
+      { body: string },
+    ];
+    expect(JSON.parse(telegramCall[1].body).text).toContain('n8n respondeu 500');
+  });
+
+  it('entrega a resposta antes do aviso quando a Netlify oferece waitUntil', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{"output":"ok"}', { status: 200 }))));
+    const pending: Promise<unknown>[] = [];
+
+    const res = await callHandler({ chatInput: 'oi', sessionId: 's4' }, (p) => pending.push(p));
+
+    expect(JSON.parse(res.text).output).toBe('ok');
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+  });
+
+  it('recusa GET e responde ao preflight', async () => {
+    const get = await handler(new Request('https://brunokobi.tech/api/jarvis-chat'));
+    expect(get.status).toBe(405);
+    const options = await handler(new Request('https://brunokobi.tech/api/jarvis-chat', { method: 'OPTIONS' }));
+    expect(options.status).toBe(200);
   });
 });

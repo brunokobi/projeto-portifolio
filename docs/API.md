@@ -180,7 +180,7 @@ Os furacões têm cache em memória de 60s em `loadHurricanes()`. O RSS da NOAA 
 
 | Serviço | Endpoint | Usado por | Observações |
 |---------|----------|-----------|-------------|
-| Chat JARVIS (n8n) | `POST /.netlify/functions/n8n-chat` `{chatInput, sessionId}` → `{output}` | `ChatWidget` | Proxy esconde a URL real (`N8N_WEBHOOK_URL`); timeout 55s |
+| Chat JARVIS (n8n) | `POST /api/jarvis-chat` `{chatInput, sessionId}` → `{output}` | `ChatWidget` | Edge Function (`netlify/edge-functions/jarvis-chat.ts`) esconde a URL real (`N8N_WEBHOOK_URL`); resposta em stream (sem o corte de 10 s das Functions), timeout 55s |
 | Piper TTS | `GET https://tts.brunokobi.tech/tts.mp3?text&lang&speed` → MP3 | `src/utils/piperTts.ts` | pt, en, es, fr, de, ru, ar; 1.200 caracteres por pedido; 30 sínteses/min por IP; cache de 30 dias na Cloudflare; `GET /health` lista as vozes |
 | Whisper | `POST https://whisper.brunokobi.tech/inference` (multipart: `file`, `language`, `response_format=json`) → `{text}` | `src/hooks/useWhisperRecorder.ts` | whisper.cpp (modelo base); aceita `prompt` (vocabulário, até 500 caracteres); timeout de 30s no cliente |
 | Status da infra | `GET /.netlify/functions/infra-status` → resumo do `GET https://status.brunokobi.tech/api/status-page/heartbeat/vpsrafa` | `InfraStatusLine` | A function busca só essa URL e guarda por 60 s |
