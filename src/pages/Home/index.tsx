@@ -184,15 +184,18 @@ const Home = () => {
         </Stack>
         {/* O globo captura a roda do mouse: sem o botão não dá para chegar ao texto. */}
         <Button
-          mt={8}
-          size="sm"
-          variant="outline"
-          color="#42c920"
-          borderColor="#42c920"
-          bg="blackAlpha.600"
-          _hover={{ bg: "rgba(66,201,32,0.15)" }}
+          size="xs"
+          variant="unstyled"
+          position="absolute"
+          left={{ base: 3, md: 4 }}
+          bottom={{ base: 4, md: 3 }}
+          px={2}
+          fontSize="11px"
+          fontWeight={400}
+          color="whiteAlpha.800"
+          bg="blackAlpha.500"
+          _hover={{ color: "#42c920" }}
           pointerEvents="auto"
-          position="relative"
           zIndex={10}
           onClick={() => document.getElementById(HOME_INTRO_ID)?.scrollIntoView({ behavior: "smooth" })}
         >

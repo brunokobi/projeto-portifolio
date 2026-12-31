@@ -202,7 +202,7 @@ DevBlog copia esse design:
 - `useTypewriter(strings, { speed, deleteSpeed, pauseMs, gapMs, paused })` (`src/hooks/useTypewriter.ts`) devolve `{ text, index }`: digita a 70 ms por letra, segura a frase inteira 3,8 s, apaga a 40 ms por letra e deixa a linha vazia 0,6 s antes da próxima. Com `paused` (mouse em cima das frases) a frase não é apagada. A animação só reinicia quando o texto das frases muda (troca de idioma)
 - Cursor verde piscando (`keyframes` do Emotion, 1 s)
 - Voz: ao abrir, fala o nome e só a primeira frase; o hover nas frases fala a frase da tela
-- Abaixo do globo (31/12/2026): `HomeIntro` (`src/components/HomeIntro/`), com apresentação (`home_p1` a `home_p3`), três projetos e os últimos posts. É `lazy()` porque traz o texto de todos os posts. O botão `home_more` rola até ele: o globo captura a roda do mouse. `HomeIntro/content.ts` guarda os ids e links, usados também no HTML para buscadores (`seoPages.ts`)
+- Abaixo do globo (31/12/2026): `HomeIntro` (`src/components/HomeIntro/`), com apresentação (`home_p1` a `home_p3`), três projetos e os últimos posts. É `lazy()` porque traz o texto de todos os posts. O botão `home_more`, pequeno no canto inferior esquerdo para não disputar com o globo, rola até ele: o globo captura a roda do mouse. `HomeIntro/content.ts` guarda os ids e links, usados também no HTML para buscadores (`seoPages.ts`)
 
 ## `Projects`
 **Arquivo:** `src/pages/Projects/index.tsx`  
