@@ -140,5 +140,12 @@
   "city_buenos_aires_desc": "Eine der qualifiziertesten Entwickler-Communities Lateinamerikas, bekannt für Software, digitales Design und KI. Eines der größten Krypto- und Blockchain-Zentren der Region.",
   "city_bogota_desc": "Drittgrößter Startup-Hub Lateinamerikas mit beschleunigtem Wachstum in Fintech und digitalem Gesundheitswesen. Reifes Ökosystem aus Acceleratoren und Risikokapitalfonds.",
   "city_melbourne_desc": "Zweitgrößter Tech-Hub Australiens mit starker Präsenz in Fintech, Gaming und Unternehmenssoftware. Wachsendes KI- und Digital-Health-Startup-Ökosystem.",
-  "latestPosts": "Neueste Blogbeiträge"
+  "latestPosts": "Neueste Blogbeiträge",
+  "home_more": "Lerne meine Arbeit kennen",
+  "home_title": "Was ich mache",
+  "home_p1": "Ich bin Full-Stack-Entwickler in Serra, Espírito Santo, Brasilien. Angefangen habe ich mit einer technischen Informatikausbildung am IFES, danach arbeitete ich 14 Jahre in der Verwaltung und kehrte 2017 zur Technik zurück. Heute leite ich bei Vennx KI- und Automatisierungsprojekte für Unternehmen: Chatbots, zusammenarbeitende Agenten und Integrationen zwischen Systemen.",
+  "home_p2": "Auch diese Website ist ein Projekt. Der Globus im Hintergrund zeigt echte Daten: Satelliten, die Internationale Raumstation, Erdbeben, Vulkane, Hurrikane, Brände und Wind. JARVIS, der Roboter in der Bildschirmecke, beantwortet per Text oder Sprache Fragen zu meinem Werdegang und meinen Projekten. Transkription und Sprachausgabe laufen auf meinem eigenen Server.",
+  "home_p3": "Im Blog erzähle ich, was hinter den Kulissen passiert: was ich gebaut habe, was kaputtging und wie ich es gelöst habe. Das reicht vom Tag, an dem ich einen kostenlosen VPS verlor, bis zu einem Fußballspiel in Python, das im Browser läuft.",
+  "home_projects": "Ausgewählte Projekte",
+  "home_projects_all": "Alle Projekte ansehen"
 }

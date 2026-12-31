@@ -140,5 +140,12 @@
   "city_buenos_aires_desc": "Une des communautés de développeurs les plus qualifiées d'Amérique latine, reconnue pour le logiciel, le design et l'IA. Grand centre de crypto et blockchain de la région.",
   "city_bogota_desc": "Troisième plus grand pôle de startups d'Amérique latine, avec croissance accélérée en fintech et santé numérique. Bénéficie d'un écosystème mature d'accélérateurs et fonds de capital-risque.",
   "city_melbourne_desc": "Deuxième plus grand pôle tech d'Australie, avec forte présence en fintech, gaming et logiciels d'entreprise. Écosystème croissant de startups en IA et santé numérique.",
-  "latestPosts": "Derniers articles du blog"
+  "latestPosts": "Derniers articles du blog",
+  "home_more": "Découvrez mon travail",
+  "home_title": "Ce que je fais",
+  "home_p1": "Je suis développeur full stack à Serra, dans l'Espírito Santo, au Brésil. J'ai commencé par une formation technique en informatique à l'IFES, travaillé 14 ans dans l'administratif, puis je suis revenu à la technologie en 2017. Aujourd'hui, chez Vennx, je dirige des projets d'IA et d'automatisation pour des entreprises : chatbots, agents qui travaillent ensemble et intégrations entre systèmes.",
+  "home_p2": "Ce site est aussi un projet. Le globe en arrière-plan affiche des données réelles : satellites, Station spatiale internationale, séismes, volcans, ouragans, incendies et vent. JARVIS, le robot dans le coin de l'écran, répond par écrit ou à voix haute aux questions sur mon parcours et mes projets, avec la transcription et la voix sur mon propre serveur.",
+  "home_p3": "Sur le blog, je raconte les coulisses : ce que j'ai construit, ce qui a cassé et comment je l'ai réparé. On y trouve aussi bien le jour où j'ai perdu un VPS gratuit qu'un jeu de football écrit en Python qui tourne dans le navigateur.",
+  "home_projects": "Projets à la une",
+  "home_projects_all": "Voir tous les projets"
 }

@@ -140,5 +140,12 @@
   "city_buenos_aires_desc": "Una de las comunidades de desarrolladores más cualificadas de América Latina, reconocida por software, diseño digital e IA. Uno de los mayores centros de cripto y blockchain de la región.",
   "city_bogota_desc": "Tercer mayor polo de startups de América Latina, con crecimiento acelerado en fintech, logtech y salud digital. Ecosistema maduro de aceleradoras y fondos de capital riesgo con políticas favorables.",
   "city_melbourne_desc": "Segundo mayor polo tech de Australia, con fuerte presencia en fintech, gaming y software empresarial. Ecosistema creciente de startups en IA y salud digital impulsado por universidades de investigación.",
-  "latestPosts": "Últimas entradas del blog"
+  "latestPosts": "Últimas entradas del blog",
+  "home_more": "Conoce mi trabajo",
+  "home_title": "Qué hago",
+  "home_p1": "Soy desarrollador full stack en Serra, Espírito Santo, Brasil. Empecé con el curso técnico en informática del IFES, trabajé 14 años en el sector administrativo y volví a la tecnología en 2017. Hoy, en Vennx, estoy al frente de proyectos de IA y automatización para empresas: chatbots, agentes que trabajan en conjunto e integraciones entre sistemas.",
+  "home_p2": "Este sitio también es un proyecto. El globo del fondo muestra datos reales: satélites, la Estación Espacial Internacional, terremotos, volcanes, huracanes, incendios y viento. JARVIS, el robot de la esquina de la pantalla, responde por texto o por voz sobre mi carrera y mis proyectos, con la transcripción y la voz funcionando en mi propio servidor.",
+  "home_p3": "En el blog cuento lo que pasa entre bastidores: qué construí, qué se rompió y cómo lo resolví. Hay desde el día en que perdí un VPS gratuito hasta un juego de fútbol hecho en Python que funciona en el navegador.",
+  "home_projects": "Proyectos destacados",
+  "home_projects_all": "Ver todos los proyectos"
 }

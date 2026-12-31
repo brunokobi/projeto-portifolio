@@ -140,5 +140,12 @@
   "city_buenos_aires_desc": "Buenos Aires has one of the most skilled developer communities in Latin America, globally recognized for expertise in software, digital design and artificial intelligence. The city is also one of the region's largest crypto and blockchain centers, with very high cryptocurrency adoption driven by historical economic instability.",
   "city_bogota_desc": "Bogota is consolidating as Latin America's third largest startup hub, with accelerating growth in fintech, logtech and digital health solutions. The city benefits from a mature ecosystem of accelerators, venture capital funds and innovation-friendly government policies.",
   "city_melbourne_desc": "Melbourne is Australia's second largest technology hub, with a strong presence in fintech, gaming and enterprise software development. The city hosts a growing ecosystem of AI and digital health startups, driven by renowned research universities and immigration policies that attract global tech talent.",
-  "latestPosts": "Latest blog posts"
+  "latestPosts": "Latest blog posts",
+  "home_more": "Get to know my work",
+  "home_title": "What I do",
+  "home_p1": "I am a full stack developer in Serra, Espírito Santo, Brazil. I started with a technical course in IT at IFES, spent 14 years in administrative work and came back to technology in 2017. Today, at Vennx, I lead AI and automation projects for companies: chatbots, agents that work together and integrations between systems.",
+  "home_p2": "This site is a project too. The globe in the background shows real data: satellites, the International Space Station, earthquakes, volcanoes, hurricanes, wildfires and wind. JARVIS, the robot in the corner of the screen, answers questions about my career and projects by text or voice, with transcription and speech running on my own server.",
+  "home_p3": "On the blog I share what happens behind the scenes: what I built, what broke and how I fixed it. The posts range from the day I lost a free VPS to a football game written in Python that runs in the browser.",
+  "home_projects": "Featured projects",
+  "home_projects_all": "See all projects"
 }

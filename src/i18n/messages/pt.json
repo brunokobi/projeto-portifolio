@@ -140,5 +140,12 @@
   "city_buenos_aires_desc": "Buenos Aires possui uma das comunidades de desenvolvedores mais qualificadas e produtivas da América Latina, reconhecida globalmente por sua expertise em software, design digital e inteligência artificial. A cidade é também um dos maiores centros de cripto e blockchain da região, com altíssima adoção de moedas digitais pela população.",
   "city_bogota_desc": "Bogotá consolida-se como o terceiro maior polo de startups da América Latina, com crescimento acelerado em fintechs, logtech e soluções de saúde digital. A cidade se beneficia de um ecossistema maduro de aceleradoras, fundos de venture capital e políticas governamentais favoráveis à inovação.",
   "city_melbourne_desc": "Melbourne é o segundo maior polo tecnológico da Austrália, com forte presença em fintech, gaming e desenvolvimento de software empresarial de ponta. A cidade abriga um crescente ecossistema de startups de IA e saúde digital, impulsionado por universidades de pesquisa de renome e políticas de imigração que atraem talentos tecnológicos globais.",
-  "latestPosts": "Últimos posts do blog"
+  "latestPosts": "Últimos posts do blog",
+  "home_more": "Conheça meu trabalho",
+  "home_title": "O que eu faço",
+  "home_p1": "Sou desenvolvedor full stack em Serra, no Espírito Santo. Comecei no curso técnico em informática do IFES, trabalhei 14 anos no setor administrativo e voltei para a tecnologia em 2017. Hoje, na Vennx, estou à frente de projetos de IA e automação para empresas: chatbots, agentes que trabalham em conjunto e integrações entre sistemas.",
+  "home_p2": "Este site também é um projeto. O globo ao fundo mostra dados reais: satélites, a Estação Espacial Internacional, terremotos, vulcões, furacões, incêndios e vento. O JARVIS, o robô no canto da tela, responde por texto ou por voz sobre minha carreira e meus projetos, com a transcrição e a fala rodando no meu próprio servidor.",
+  "home_p3": "No blog eu conto os bastidores: o que construí, o que quebrou e como resolvi. Tem desde o dia em que perdi uma VPS gratuita até um jogo de futebol feito em Python que roda no navegador.",
+  "home_projects": "Projetos em destaque",
+  "home_projects_all": "Ver todos os projetos"
 }

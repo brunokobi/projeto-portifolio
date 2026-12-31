@@ -25,6 +25,13 @@ describe("seoPages", () => {
     expect(p.body).toContain("policies.google.com/technologies/partner-sites");
   });
 
+  it("home com a apresentação, os projetos e os últimos posts", () => {
+    const home = pages.find((x) => x.path === "/")!;
+    expect(home.body).toContain(messages.home_title);
+    expect(home.body).toContain('href="https://empresas.brunokobi.tech"');
+    expect(home.body.match(/href="\/blog\//g)).toHaveLength(5);
+  });
+
   it("gera uma página por rota e por post, com título e descrição próprios", () => {
     const paths = pages.map((p) => p.path);
     expect(paths).toEqual(expect.arrayContaining(["/", "/about", "/projects", "/blog", "/curriculo"]));

@@ -1,6 +1,7 @@
 import type { Block, Post } from "../pages/DevBlog/posts";
 import { PRIVACIDADE, PRIVACIDADE_ATUALIZADA } from "../data/privacidade";
 import { BLOG_INTRO, BLOG_TAGLINE, latestPosts } from "../pages/DevBlog/blogIntro";
+import { HOME_PARAGRAPHS, HOME_PROJECTS } from "../components/HomeIntro/content";
 import { EXPERIENCE_ORDER } from "../utils/jarvisProfile";
 import { ROBOTS_INDEX, ROBOTS_NOINDEX, ROUTE_META, SITE_URL, canonicalUrl, postTitle } from "./routeMeta";
 
@@ -188,7 +189,21 @@ export function buildSeoPages({ messages, curriculo, posts, ogImageFor }: SeoInp
       ],
       body: page(
         PERSON_NAME,
-        `<p>${escapeHtml(curriculo.headline)}</p>\n<ul>${phrases.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>\n<p>${escapeHtml(curriculo.resumo)}</p>`
+        [
+          `<p>${escapeHtml(curriculo.headline)}</p>`,
+          `<ul>${phrases.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`,
+          `<h2>${escapeHtml(messages.home_title)}</h2>`,
+          ...HOME_PARAGRAPHS.map((id) => `<p>${escapeHtml(messages[id])}</p>`),
+          `<h2>${escapeHtml(messages.home_projects)}</h2>`,
+          ...HOME_PROJECTS.map(
+            ({ id, url }) =>
+              `<h3><a href="${url}">${escapeHtml(messages[`${id}t`])}</a></h3><p>${escapeHtml(messages[`${id}d`])}</p>`
+          ),
+          `<h2>${escapeHtml(messages.latestPosts)}</h2>`,
+          `<ul>${latestPosts(posts, 5)
+            .map((p) => `<li><a href="/blog/${p.slug}">${escapeHtml(p.title)}</a></li>`)
+            .join("")}</ul>`,
+        ].join("\n")
       ),
       lastmod: latestPost,
       changefreq: "weekly",

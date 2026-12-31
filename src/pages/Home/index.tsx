@@ -1,4 +1,4 @@
-import { Box, Flex, Heading, SlideFade, Stack } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, SlideFade, Stack } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import { Image } from "@chakra-ui/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,12 +13,16 @@ import IconsBackground from "../../components/IconsBackground";
 import { useIntl } from "react-intl";
 import falar from "../../components/TextAudio";
 import { datasetValues } from "../../data/datasetNumbers";
+import { HOME_INTRO_ID } from "../../components/HomeIntro/content";
 
 // GlobeBackground (ArcGIS SceneView, WebGL 3D) é decorativo e o mais pesado
 // de longe do que roda na Home — lazy-load pra não bloquear FCP/LCP do
 // conteúdo em texto acima dele. Sem loading fallback (é background, não faz
 // sentido mostrar spinner por cima do resto da página só por causa dele).
 const GlobeBackground = lazy(() => import("../../components/GlobeBackground"));
+
+// Lazy porque traz o texto de todos os posts do blog junto.
+const HomeIntro = lazy(() => import("../../components/HomeIntro"));
 
 const PHRASE_IDS = [
   "frase_1",
@@ -178,7 +182,29 @@ const Home = () => {
             </Heading>
           </Stack>
         </Stack>
+        {/* O globo captura a roda do mouse: sem o botão não dá para chegar ao texto. */}
+        <Button
+          mt={8}
+          size="sm"
+          variant="outline"
+          color="#42c920"
+          borderColor="#42c920"
+          bg="blackAlpha.600"
+          _hover={{ bg: "rgba(66,201,32,0.15)" }}
+          pointerEvents="auto"
+          position="relative"
+          zIndex={10}
+          onClick={() => document.getElementById(HOME_INTRO_ID)?.scrollIntoView({ behavior: "smooth" })}
+        >
+          {intl.formatMessage({ id: "home_more" })} ↓
+        </Button>
       </Flex>
+
+      <Box id={HOME_INTRO_ID} key={HOME_INTRO_ID} position="relative" zIndex={10} minH="100vh">
+        <Suspense fallback={null}>
+          <HomeIntro />
+        </Suspense>
+      </Box>
     </AnimatePresence>
   );
 };
