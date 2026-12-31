@@ -98,6 +98,7 @@ A lista do blog segue a ordem do array `posts`, então post novo entra na posiç
 ### Posts existentes
 | Slug | Data | Assunto |
 |---|---|---|
+| `globo-vento-parado-foguetes-placas` | 31/12/2026 | Globo: vento parado há 2 meses, geração própria a partir do GFS, limite de 24h para vento e AQI, foguetes e placas tectônicas (imagem em `public/blog/globo-camadas/`) |
 | `tv-bk-tv-publica-youtube-antena` | 13/12/2026 | TV BK: interface de TV para canais públicos abertos, YouTube ao vivo oficial e antena (Tvheadend); catálogo, controle remoto, guia XMLTV, proteção contra SSRF e as três versões (imagem em `public/blog/tv-bk/`). Antes se chamava `tv-bk-player-listas-m3u`; o endereço antigo redireciona (301 em `public/_redirects`) |
 | `jarvis-rosto-de-robo-canvas` | 06/12/2026 | Rosto de robô do JARVIS em canvas: estados, boca com o espectro do Piper, reações, cochilo, cócegas e mau humor (imagem em `public/blog/jarvis-rosto/`) |
 | `git-readme-studio-cards-svg-github` | 06/12/2026 | Git README Studio BK: cards SVG para o README do GitHub, regras do proxy camo, contagem só com CSS, modo claro por cor, minijogos e notícias (imagens em `public/blog/git-readme-studio/`) |

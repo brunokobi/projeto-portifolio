@@ -22,6 +22,143 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    "slug": "globo-vento-parado-foguetes-placas",
+    "title": "O vento do meu globo estava parado há dois meses (e o que entrou no mapa depois disso)",
+    "date": "2026-12-31",
+    "tags": [
+      "Dados Abertos",
+      "NOAA",
+      "Python",
+      "ArcGIS",
+      "TypeScript",
+      "3D"
+    ],
+    "excerpt": "Fui conferir as fontes de dados do globo 3D da home e descobri que o vento mostrado como atual era de outubro. Agora ele vem direto do modelo GFS da NOAA, e o mapa ganhou lançamentos de foguetes e placas tectônicas.",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "O fundo da home deste site é um globo 3D com dados públicos: satélites, terremotos, incêndios, furacões, vento. Hoje resolvi conferir, uma por uma, se todas as fontes ainda estavam funcionando. Quase todas estavam. O **vento** respondia sem nenhum erro, só que com dados de 31 de outubro: fazia dois meses que o mapa mostrava o mesmo vento como se fosse o de agora."
+      },
+      {
+        "type": "image",
+        "src": "/blog/globo-camadas/placas-tectonicas.webp",
+        "alt": "Globo 3D com os limites das placas tectônicas em vermelho, vulcões em laranja nos Andes e na América Central e as partículas de vento",
+        "caption": "O globo com a camada de placas ligada: os vulcões se alinham com os limites das placas nos Andes, na América Central e no Caribe."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Resumo"
+      },
+      {
+        "type": "list",
+        "items": [
+          "**Vento:** agora sai do modelo GFS da NOAA, convertido na minha VPS, com tarefa agendada de hora em hora.",
+          "**Qualidade do ar:** medições com mais de 24 horas deixaram de aparecer.",
+          "**🚀 Lançamentos de foguetes:** próximos lançamentos em cada base, pela Launch Library 2.",
+          "**🧩 Placas tectônicas:** os limites das placas em vermelho fogo, para ligar no botão da barra do topo.",
+          "**A lição:** uma fonte que responde 200 pode estar quebrada. É preciso conferir a data do dado."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "O erro que não dava erro"
+      },
+      {
+        "type": "paragraph",
+        "text": "A grade de vento vinha de um repositório público do GitHub que republicava o GFS. O repositório parou de ser atualizado, mas o arquivo continuou lá: a requisição respondia 200, o formato estava certo e as partículas continuavam andando pela tela. Nada no código tinha motivo para reclamar."
+      },
+      {
+        "type": "paragraph",
+        "text": "O mesmo problema aparecia, em menor escala, na **qualidade do ar**. O card das cidades mostrava a última medição da estação mais próxima, sem olhar quando ela foi feita. No Rio de Janeiro, a última era de 20 dias atrás. Em Buenos Aires, de quase 18."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Vento direto da fonte"
+      },
+      {
+        "type": "paragraph",
+        "text": "Em vez de trocar um intermediário por outro, passei a gerar o arquivo. A NOAA distribui as rodadas do **GFS** pelo servidor NOMADS, que tem um filtro para baixar só as variáveis necessárias. Pedindo apenas o vento a 10 metros na grade de 1°, o download fica em torno de 160 KB."
+      },
+      {
+        "type": "paragraph",
+        "text": "O arquivo vem em **GRIB2**, um formato binário de meteorologia que o navegador não lê. Um script em Python com a biblioteca `eccodes` (do ECMWF, o centro europeu de previsão) faz a conversão:"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Procura a rodada mais nova do modelo, que sai a cada 6 horas, e volta para a anterior se ela ainda não foi publicada.",
+          "Escolhe a previsão mais próxima da hora atual, em passos de 3 horas.",
+          "Confere o tamanho da grade (360×181) e descarta valores impossíveis.",
+          "Grava num arquivo temporário e só então substitui o publicado. Se algo falhar no meio, o anterior continua valendo."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "O JSON leva no cabeçalho a hora da rodada e a hora para a qual a previsão vale. É isso que permite ao site recusar vento velho:"
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "code": "const MAX_AGE_MS = 24 * 60 * 60 * 1000;\n\nexport function isWindFresh(json: unknown, now: number): boolean {\n  const validTime = (json as { header?: { validTime?: string } }[] | null)?.[0]?.header?.validTime;\n  return Math.abs(now - Date.parse(validTime ?? \"\")) < MAX_AGE_MS;\n}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Se a geração parar por mais de um dia, o globo fica sem vento. Prefiro uma camada vazia a uma camada errada. A qualidade do ar ganhou a mesma regra de 24 horas."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "🚀 Lançamentos de foguetes"
+      },
+      {
+        "type": "paragraph",
+        "text": "A **Launch Library 2**, do The Space Devs, lista os próximos lançamentos do mundo todo, sem chave e com CORS liberado. No globo, cada base vira um ícone. Ao passar o mouse aparecem o foguete, a empresa, o local e a data."
+      },
+      {
+        "type": "paragraph",
+        "text": "Data de lançamento muda bastante, e a API informa o quanto ela é precisa. Por isso a contagem regressiva só aparece quando o lançamento está confirmado e com horário definido. Nos outros casos, o card diz \"data a confirmar\". Como o acesso sem chave tem limite de consultas, a resposta fica guardada no navegador por uma hora."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "🧩 Placas tectônicas"
+      },
+      {
+        "type": "paragraph",
+        "text": "Os limites vêm do modelo **PB2002**, publicado por Peter Bird em 2003, na versão em GeoJSON de [Hugo Ahlenius](https://github.com/fraxen/tectonicplates) (licença ODC-By). Esse dado não muda de um dia para o outro, então fica no próprio site: simplifiquei as linhas e o arquivo caiu de 226 KB para 36 KB."
+      },
+      {
+        "type": "paragraph",
+        "text": "As outras camadas são desenhadas num `<canvas>` por cima do globo, ponto a ponto, a cada quadro. Com cerca de 2.400 pontos, as placas pesariam demais nesse esquema, então são uma linha 3D nativa do ArcGIS: um traço largo e transparente por baixo e um fino e vivo por cima, que dá o efeito de brasa."
+      },
+      {
+        "type": "paragraph",
+        "text": "Ela começa desligada para não poluir o mapa. Vale ligar junto com os vulcões e os terremotos: fica fácil ver por que eles acontecem onde acontecem."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "O que ficou de lição"
+      },
+      {
+        "type": "list",
+        "items": [
+          "**Status 200 não é saúde.** Para dado em tempo real, a pergunta certa é \"de quando é isso?\".",
+          "**Todo dado precisa carregar a própria data**, e quem mostra precisa olhar para ela.",
+          "**Intermediário gratuito some sem avisar.** Quando a fonte oficial é aberta, vale o trabalho de ir direto nela.",
+          "**Conferir de vez em quando.** Este problema só apareceu porque parei para testar cada camada."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "O globo está na [página inicial](https://brunokobi.tech), com os botões das camadas na barra do topo. Para saber de onde vem cada uma das outras, escrevi sobre isso em [todas as fontes de dados do globo](https://brunokobi.tech/blog/globo-tempo-real)."
+      }
+    ]
+  },
+  {
     slug: "tv-bk-tv-publica-youtube-antena",
     title: "TV BK: uma tela de TV para canais públicos, YouTube ao vivo e a antena de casa",
     date: "2026-12-13",
@@ -3007,7 +3144,7 @@ export const posts: Post[] = [
       { type: "heading", level: 3, text: "💨 Vento: modelo GFS" },
       {
         type: "paragraph",
-        text: "O vento vem de uma grade do modelo **GFS** (NOAA) com resolução de 1°: duas matrizes de 360×181 com os componentes leste-oeste e norte-sul do vento na superfície, no mesmo formato usado pelo *earth.nullschool*. O arquivo fica num repositório público do GitHub atualizado periodicamente.",
+        text: "O vento vem de uma grade do modelo **GFS** (NOAA) com resolução de 1°: duas matrizes de 360×181 com os componentes leste-oeste e norte-sul do vento na superfície, no mesmo formato usado pelo *earth.nullschool*. O arquivo é gerado na minha VPS a partir dos dados oficiais da NOAA (até dezembro de 2026 vinha de um repositório público que parou de ser atualizado; [contei essa história aqui](https://brunokobi.tech/blog/globo-vento-parado-foguetes-placas)).",
       },
       {
         type: "paragraph",
@@ -3022,7 +3159,7 @@ export const posts: Post[] = [
         type: "list",
         items: [
           "**Hora local, temperatura e clima** pelo **Open-Meteo** (com `timezone=auto`), em cache de 2 horas.",
-          "**Qualidade do ar (AQI)** pela estação **OpenAQ** de PM2.5 mais próxima, até 50 km, também pelo Living Atlas. Sem estação perto, o card fica sem AQI em vez de mostrar um número inventado.",
+          "**Qualidade do ar (AQI)** pela estação **OpenAQ** de PM2.5 mais próxima, até 50 km, também pelo Living Atlas. Sem estação perto, ou com a última medição de mais de 24 horas, o card fica sem AQI em vez de mostrar um número inventado ou velho.",
         ],
       },
       {
