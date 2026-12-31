@@ -140,6 +140,8 @@ const WeatherBar = ({ waitForGlobe }: { waitForGlobe: boolean }) => {
   const [satellitesEnabled, setSatellitesEnabled] = useState(() => localStorage.getItem("globeSatellites") !== "0");
   const [wildfiresEnabled, setWildfiresEnabled] = useState(() => localStorage.getItem("globeWildfires") !== "0");
   const [capAlertsEnabled, setCapAlertsEnabled] = useState(() => localStorage.getItem("globeCapAlerts") !== "0");
+  const [launchesEnabled, setLaunchesEnabled] = useState(() => localStorage.getItem("globeLaunches") !== "0");
+  const [platesEnabled, setPlatesEnabled] = useState(() => localStorage.getItem("globePlates") === "1");
 
   const [rotationEnabled, setRotationEnabled] = useState(
     () => localStorage.getItem("globeRotation") !== "0"
@@ -247,6 +249,20 @@ const WeatherBar = ({ waitForGlobe }: { waitForGlobe: boolean }) => {
       label: "Alertas",
       on: capAlertsEnabled,
       toggle: () => flip(capAlertsEnabled, setCapAlertsEnabled, "globeCapAlerts", "globeCapAlertsToggle", "capAlertsEnabled"),
+    },
+    {
+      id: "launches",
+      icon: "🚀",
+      label: "Foguetes",
+      on: launchesEnabled,
+      toggle: () => flip(launchesEnabled, setLaunchesEnabled, "globeLaunches", "globeLaunchesToggle", "launchesEnabled"),
+    },
+    {
+      id: "plates",
+      icon: "🧩",
+      label: "Placas",
+      on: platesEnabled,
+      toggle: () => flip(platesEnabled, setPlatesEnabled, "globePlates", "globePlatesToggle", "platesEnabled"),
     },
     { id: "rotation", icon: "🌐", label: "Rotação", on: rotationEnabled, toggle: toggleRotation },
   ];

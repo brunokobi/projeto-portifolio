@@ -1,6 +1,5 @@
-// Vento real sobre o globo — dados em grade (GFS, formato nullschool)
-// publicados por github.com/Deasus/firestorm-wind-data (CC/domínio público,
-// atualizado a cada poucas horas). Efeito visual: correntes contínuas
+// Vento real sobre o globo — grade do GFS (NOAA) em formato nullschool, gerada
+// de hora em hora na VPS (vpsOracleBruno/compose/vpsrafa-vento). Efeito visual: correntes contínuas
 // coloridas por velocidade, no estilo earth.nullschool.net — rastro que
 // desbota (desenhado no componente, ver index.tsx) + mapa de calor de fundo
 // (textura gerada aqui e aplicada na esfera do globo).
@@ -8,9 +7,10 @@
 // Toda a lógica aqui é pura (sem DOM/canvas/ArcGIS) de propósito — dá pra
 // testar a matemática isolada, sem precisar renderizar nada.
 
-const WIND_GRID_URL =
-  "https://raw.githubusercontent.com/Deasus/firestorm-wind-data/main/data/current-wind-surface.json";
-const FETCH_TIMEOUT_MS = 8000;
+const WIND_GRID_URL = "https://vento.brunokobi.tech/vento.json";
+const FETCH_TIMEOUT_MS = 15000;
+// Se a geração parar, o mapa fica sem vento em vez de mostrar vento velho.
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 export interface WindGrid {
   nx: number;
@@ -46,11 +46,17 @@ export function parseWindGrid(json: unknown): WindGrid | null {
   };
 }
 
+export function isWindFresh(json: unknown, now: number): boolean {
+  const validTime = (json as { header?: { validTime?: string } }[] | null)?.[0]?.header?.validTime;
+  return Math.abs(now - Date.parse(validTime ?? "")) < MAX_AGE_MS;
+}
+
 export async function loadWindGrid(): Promise<WindGrid | null> {
   try {
     const res = await fetch(WIND_GRID_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!res.ok) return null;
-    return parseWindGrid(await res.json());
+    const json = await res.json();
+    return isWindFresh(json, Date.now()) ? parseWindGrid(json) : null;
   } catch {
     return null;
   }

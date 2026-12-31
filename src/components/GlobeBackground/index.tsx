@@ -31,6 +31,8 @@ import { loadSatellites, satelliteColor, satelliteLabel, SATELLITE_POLL_INTERVAL
 import { fetchCityAqi } from "./cities";
 import { loadWildfires, type Wildfire } from "./hazards";
 import { loadCapAlerts, type CapAlert } from "./capAlerts";
+import { launchLines, loadLaunchSites, type LaunchSite } from "./launches";
+import { loadPlates, platesGraphic } from "./plates";
 
 import { markGlobeReady, resetGlobeReady } from "../../utils/globeReady";
 import { iconScaleForAltitude, scaledFontPx, SHORT_LABEL_MIN_SCALE, windLineWidthForAltitude } from "./iconScale";
@@ -145,6 +147,8 @@ const GlobeBackground = () => {
   const satelliteScreenPosRef = useRef<Array<{ x: number; y: number; name: string; altitude: number } | null>>([]);
   const wildfireScreenPosRef = useRef<Array<{ x: number; y: number; name: string; confidence: number } | null>>([]);
   const capAlertScreenPosRef = useRef<Array<{ x: number; y: number; event: string; severity: string; areaDesc: string; senderName: string; countryCode: string } | null>>([]);
+  const launchScreenPosRef = useRef<Array<{ x: number; y: number; site: LaunchSite } | null>>([]);
+  const platesGraphicRef = useRef<EsriAny>(null);
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; lines: string[] } | null>(null);
   const dayLayerRef = useRef<EsriAny>(null);
   const nightLayerRef = useRef<EsriAny>(null);
@@ -156,6 +160,8 @@ const GlobeBackground = () => {
   const satellitesEnabledRef = useRef(localStorage.getItem("globeSatellites") !== "0");
   const wildfiresEnabledRef = useRef(localStorage.getItem("globeWildfires") !== "0");
   const capAlertsEnabledRef = useRef(localStorage.getItem("globeCapAlerts") !== "0");
+  const launchesEnabledRef = useRef(localStorage.getItem("globeLaunches") !== "0");
+  const platesEnabledRef = useRef(localStorage.getItem("globePlates") === "1");
   const rotationEnabledRef = useRef(localStorage.getItem("globeRotation") !== "0");
   const isHoveringRef = useRef(false);
   const hoveredNameRef = useRef<string | null>(null);
@@ -278,6 +284,13 @@ const GlobeBackground = () => {
       },
       globeCapAlertsToggle: (e: Event) => {
         capAlertsEnabledRef.current = (e as CustomEvent).detail.capAlertsEnabled as boolean;
+      },
+      globeLaunchesToggle: (e: Event) => {
+        launchesEnabledRef.current = (e as CustomEvent).detail.launchesEnabled as boolean;
+      },
+      globePlatesToggle: (e: Event) => {
+        platesEnabledRef.current = (e as CustomEvent).detail.platesEnabled as boolean;
+        if (platesGraphicRef.current) platesGraphicRef.current.visible = platesEnabledRef.current;
       },
     };
     Object.entries(handlers).forEach(([event, handler]) => {
@@ -674,6 +687,26 @@ const GlobeBackground = () => {
               }
 
               if (!over) {
+                // Lançamentos de foguetes
+                for (let i = 0; i < launchScreenPosRef.current.length; i++) {
+                  const lp = launchScreenPosRef.current[i];
+                  if (!lp) continue;
+                  const dx = evt.x - lp.x, dy = evt.y - lp.y;
+                  if (dx * dx + dy * dy < 16 * 16) {
+                    over = true;
+                    const key = `launch-${i}`;
+                    if (hoveredNameRef.current !== key) {
+                      hoveredNameRef.current = key;
+                      setHoverInfo({ x: evt.x, y: evt.y, lines: launchLines(lp.site, Date.now()) });
+                      setHoverCity(null);
+                    }
+                    isHoveringRef.current = true;
+                    break;
+                  }
+                }
+              }
+
+              if (!over) {
                 // Vulcões
                 const volcanoPositions = volcanoScreenPosRef.current;
                 for (let i = 0; i < volcanoPositions.length; i++) {
@@ -892,7 +925,7 @@ const GlobeBackground = () => {
                   (c) => new Point({ longitude: c.lon, latitude: c.lat, z: 50000 })
                 );
 
-                // Vento real (GFS via firestorm-wind-data) e correntes
+                // Vento real (GFS, gerado na VPS) e correntes
                 // marítimas reais (Open-Meteo Marine) — carregam em
                 // paralelo, sem bloquear o resto do setup.
                 let windGrid: WindGrid | null = null;
@@ -942,6 +975,20 @@ const GlobeBackground = () => {
                 loadCapAlerts().then((data) => {
                   if (!mountedRef.current) return;
                   capAlerts = data;
+                });
+
+                let launchSites: LaunchSite[] = [];
+                loadLaunchSites().then((data) => {
+                  if (!mountedRef.current) return;
+                  launchSites = data;
+                });
+
+                loadPlates().then((paths) => {
+                  if (!mountedRef.current || view.destroyed || paths.length === 0) return;
+                  const graphic = new Graphic(platesGraphic(paths));
+                  graphic.visible = platesEnabledRef.current;
+                  platesGraphicRef.current = graphic;
+                  view.graphics.add(graphic);
                 });
 
                 // lon 0–360 (formato da grade) → -180..180 (formato do ArcGIS Point)
@@ -1251,6 +1298,30 @@ const GlobeBackground = () => {
                     }
                   } else {
                     volcanoScreenPosRef.current.fill(null);
+                  }
+
+                  // Lançamentos de foguetes
+                  if (launchScreenPosRef.current.length !== launchSites.length) {
+                    launchScreenPosRef.current = new Array(launchSites.length).fill(null);
+                  }
+                  for (let i = 0; i < launchSites.length; i++) {
+                    launchScreenPosRef.current[i] = null;
+                    const site = launchSites[i];
+                    if (!launchesEnabledRef.current || !isFacing(cam.latitude, cam.longitude, site.lat, site.lon)) continue;
+                    try {
+                      const sp = view.toScreen(new Point({ longitude: site.lon, latitude: site.lat, z: 50000 }));
+                      if (!sp) continue;
+                      launchScreenPosRef.current[i] = { x: sp.x, y: sp.y, site };
+                      ctx.font = `${fpx(18)}px Arial`;
+                      ctx.textAlign = "center";
+                      ctx.textBaseline = "middle";
+                      ctx.fillStyle = "#fff";
+                      ctx.fillText("🚀", sp.x, sp.y);
+                      ctx.textAlign = "start";
+                      ctx.textBaseline = "alphabetic";
+                    } catch {
+                      // ponto fora do campo de visão
+                    }
                   }
 
                   // Furacões — ícones de espiral coloridos pela categoria

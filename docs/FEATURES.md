@@ -14,7 +14,9 @@ Cada camada tem um botão ON/OFF na barra de cima (`WeatherBar`), que dispara um
 | Terremotos | `quakes.ts` | USGS | Ao carregar a página | 🌍 |
 | Vulcões | `volcanoes.ts` | Smithsonian GVP | Ao carregar a página | 🌋 |
 | Furacões | `hurricanes.ts` | Active Hurricanes (ArcGIS Living Atlas) | Ao carregar a página | 🌀 |
-| Vento | `wind.ts` | Grade GFS (`firestorm-wind-data`) | Ao carregar a página | 💨 |
+| Vento | `wind.ts` | GFS (NOAA), gerado na VPS a cada hora | Ao carregar a página | 💨 |
+| Foguetes | `launches.ts` | Launch Library 2 (The Space Devs) | Ao carregar a página, cache de 1h | 🚀 |
+| Placas tectônicas | `plates.ts` | PB2002, arquivo fixo no site | Não muda; desligada por padrão | 🧩 |
 
 Desligadas: aviões (o OpenSky bloqueia CORS) e aurora boreal (removida do globo a pedido). Os loaders `aircraft.ts` e `aurora.ts` foram apagados em 02/11/2026.
 
@@ -131,12 +133,36 @@ Desligadas: aviões (o OpenSky bloqueia CORS) e aurora boreal (removida do globo
 ## 💨 Vento
 
 **Arquivo:** `src/components/GlobeBackground/wind.ts`  
-**Fonte:** grade de vento de superfície do modelo GFS (1°), do repositório público `Deasus/firestorm-wind-data` (`current-wind-surface.json`, atualizado periodicamente pelo repositório)  
+**Fonte:** vento a 10 m do modelo GFS (1°) da NOAA, em `https://vento.brunokobi.tech/vento.json`. A VPS baixa do NOMADS e gera o arquivo de hora em hora (repo da infra, `compose/vpsrafa-vento/`)  
 **Status:** ✅ Ativo
 
 - 700 partículas (`WIND_PARTICLE_COUNT`) andam pelo campo de vento e deixam rastro que desbota, coloridas pela velocidade (`speedToColor`).
+- Até 31/12/2026 vinha do repositório `Deasus/firestorm-wind-data`, que parou em 31/10/2026 e deixou o mapa com vento velho por 2 meses. Agora `isWindFresh` descarta previsão a mais de 24h de agora: sem dado novo, o mapa fica sem vento.
 - O heatmap de vento foi removido; só as partículas ficaram.
 - Teste: `__tests__/wind.test.ts`.
+
+---
+
+## 🚀 Lançamentos de foguetes
+
+**Arquivo:** `src/components/GlobeBackground/launches.ts`  
+**Fonte:** Launch Library 2, próximos 20 lançamentos, sem chave  
+**Status:** ✅ Ativo (31/12/2026)
+
+- Um ícone por local de lançamento (`groupBySite`); o hover mostra o próximo, a data, quanto falta e quantos outros há na agenda dali.
+- A contagem só aparece com o lançamento confirmado (`Go`) e precisão de hora ou melhor; senão mostra "data a confirmar".
+- O acesso anônimo tem limite por hora e por IP: cache de 1h no `localStorage` (`globeLaunchesCache`), usado também quando a API falha.
+- Teste: `__tests__/launches.test.ts`.
+
+## 🧩 Placas tectônicas
+
+**Arquivos:** `src/components/GlobeBackground/plates.ts`, `public/data/placas-tectonicas.json`  
+**Fonte:** PB2002 (Peter Bird, 2003), GeoJSON de Hugo Ahlenius/Nordpil, licença ODC-By (manter o crédito no arquivo)  
+**Status:** ✅ Ativo, desligada por padrão (31/12/2026)
+
+- Vermelho fogo: um traço largo translúcido por baixo e um fino por cima. Linha nativa do ArcGIS (`line-3d`), não canvas: são cerca de 2.400 pontos.
+- O arquivo foi simplificado (tolerância de 0,1°) e dividido em trechos de até 4°, para a linha acompanhar a curva do globo.
+- Teste: `__tests__/plates.test.ts`.
 
 ---
 

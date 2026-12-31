@@ -53,7 +53,7 @@ Nenhuma.
 - Cada botão grava a escolha no `localStorage` e dispara o `CustomEvent`; o globo atualiza o `EnabledRef` e o loop de desenho respeita.
 - O clima não bloqueia a barra: temperatura e cidade aparecem quando o Open-Meteo responde e ficam ocultas se falhar.
 - Localização: geolocalização do navegador (timeout 8s) com fallback para `ipapi.co`.
-- Celular (abaixo do breakpoint `md`): a cidade some, as camadas ficam num botão "🗺️ Camadas N/9" que abre um popover com o modo noite e uma grade 2×N de botões de 44px (`aria-pressed`). As camadas só aparecem na Home (`waitForGlobe`); nas outras páginas fica só o clima, e sem clima a barra não é renderizada. No desktop a barra continua igual.
+- Celular (abaixo do breakpoint `md`): a cidade some, as camadas ficam num botão "🗺️ Camadas N/11" que abre um popover com o modo noite e uma grade 2×N de botões de 44px (`aria-pressed`). As camadas só aparecem na Home (`waitForGlobe`); nas outras páginas fica só o clima, e sem clima a barra não é renderizada. No desktop a barra continua igual.
 - Testes: `__tests__/WeatherBar.test.tsx` (inclui "botões aparecem mesmo com o clima falhando", "na Home espera o globo" e o bloco "no celular"). O `matchMedia` do jsdom é simulado em `src/test/setup.ts`.
 
 ---

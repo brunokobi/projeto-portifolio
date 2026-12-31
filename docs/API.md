@@ -152,9 +152,16 @@ Os furacões têm cache em memória de 60s em `loadHurricanes()`. O RSS da NOAA 
 
 ## Vento (GFS)
 
-**Endpoint:** `https://raw.githubusercontent.com/Deasus/firestorm-wind-data/main/data/current-wind-surface.json`  
-**Formato:** duas grades 360×181 (componentes U e V do vento a 1°), mesmo formato do earth.nullschool  
-**Atualização:** o repositório é atualizado periodicamente (último commit em 31/10/2026 quando conferido)
+**Endpoint:** `https://vento.brunokobi.tech/vento.json` (nginx na VPS, CORS liberado, cache de 30 min)  
+**Formato:** duas grades 360×181 (componentes U e V do vento a 1°), mesmo formato do earth.nullschool, com `refTime` e `validTime` no cabeçalho  
+**Atualização:** de hora em hora, pelo `gerar_vento.py` na VPS (origem: NOMADS/NOAA); previsão a mais de 24h de agora é descartada
+
+---
+
+## Lançamentos (Launch Library 2)
+
+**Endpoint:** `https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=20&mode=normal`  
+**Limite:** acesso anônimo limitado por hora e por IP; cache de 1h no `localStorage`
 
 ---
 

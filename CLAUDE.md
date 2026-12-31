@@ -107,7 +107,8 @@ Todas as camadas usam dados reais. Detalhes em `docs/FEATURES.md`.
 - ✅ Incêndios (NASA VIIRS) e alertas de emergência (CAP), via ArcGIS Living Atlas
 - ✅ Terremotos (USGS) e vulcões (425, Smithsonian), com hover
 - ✅ Furacões/ciclones (ArcGIS Active Hurricanes, NHC + JTWC)
-- ✅ Vento (grade GFS, partículas com advecção)
+- ✅ Vento (GFS da NOAA, gerado de hora em hora na VPS; partículas com advecção)
+- ✅ Lançamentos de foguetes (Launch Library 2) e placas tectônicas (desligadas por padrão)
 - ⛔ Aviões (OpenSky bloqueia CORS) e aurora boreal (removida do globo)
 - Ícones diminuem conforme a câmera se afasta e as linhas de vento engrossam com ela perto (`iconScale.ts`); a `WeatherBar` aparece junto com o globo (`src/utils/globeReady.ts`)
 

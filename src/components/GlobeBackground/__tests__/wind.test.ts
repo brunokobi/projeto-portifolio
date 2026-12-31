@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  isWindFresh,
   parseWindGrid,
   sampleWind,
   advanceParticle,
@@ -14,6 +15,16 @@ import {
 function makeGrid(u: number[], v: number[]): WindGrid {
   return { nx: 4, ny: 3, lo1: 0, la1: 90, dx: 90, dy: 90, u: Float32Array.from(u), v: Float32Array.from(v) };
 }
+
+describe("isWindFresh", () => {
+  it("recusa vento com mais de 24h ou sem data", () => {
+    const now = Date.parse("2027-01-02T00:00:00Z");
+    expect(isWindFresh([{ header: { validTime: "2027-01-01T21:00:00Z" } }], now)).toBe(true);
+    expect(isWindFresh([{ header: { validTime: "2026-12-31T21:00:00Z" } }], now)).toBe(false);
+    expect(isWindFresh([{ header: {} }], now)).toBe(false);
+    expect(isWindFresh(null, now)).toBe(false);
+  });
+});
 
 describe("parseWindGrid", () => {
   it("aceita o formato nullschool válido (2 camadas, header + data)", () => {
